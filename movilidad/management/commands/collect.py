@@ -35,6 +35,7 @@ class Command(BaseCommand):
             self.stdout.write(f"{name}: {run.status} ({run.rows} rows, {run.skipped} skipped)")
             if run.status == CollectionRun.Status.FAILED:
                 failed.append(f"{name}: {run.error}")
+        self.stdout.write(f"summarised {collect.summarise_bus_hours()} line-hours")
         if options["prune"]:
             self.stdout.write(f"pruned {collect.prune_bus_positions()} bus positions")
         if failed:

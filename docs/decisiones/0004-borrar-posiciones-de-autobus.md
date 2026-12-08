@@ -10,7 +10,10 @@ Cada recogida trae entre 100 y 200 posiciones de autobús: decenas de miles de f
 
 Guardar las posiciones en bruto 30 días (`BUS_POSITIONS_KEEP_DAYS`) y borrarlas después, en la misma recogida (`collect --prune`) o con la tarea diaria de Celery. Las lecturas de aparcamientos, mucho más pequeñas, se guardan siempre.
 
+Antes de borrar nada, cada hora terminada se resume en `BusLineHour`: cuántos autobuses distintos de cada línea circularon en esa hora y en cuántas recogidas apareció la línea. El resumen se guarda para siempre (unas 50 líneas × 24 horas ≈ 1.200 filas al día).
+
 ## Consecuencias
 
 - La base de datos se mantiene muy por debajo del límite.
-- Para mirar más atrás de 30 días hará falta guardar antes agregados (autobuses por línea y hora). Se hará en la fase de la sección «Moverse».
+- Más allá de 30 días solo se puede saber cuántos autobuses circularon por línea y hora, no por dónde.
+- El resumen rehace la última hora ya resumida en cada recogida, por si llegaron posiciones tarde.

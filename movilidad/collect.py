@@ -5,15 +5,17 @@ snapshot the city has not changed is stored once (unique per timestamp).
 """
 
 import logging
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 import httpx
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Count, Max
+from django.db.models.functions import TruncHour
 from django.utils import timezone
 
 from . import sources
-from .models import BusPosition, CarPark, CarParkReading, CollectionRun
+from .models import BusLineHour, BusPosition, CarPark, CarParkReading, CollectionRun
 
 log = logging.getLogger(__name__)
 Source = CollectionRun.Source
@@ -132,8 +134,35 @@ def collect_buses(http: httpx.Client | None = None) -> CollectionRun:
     return _record(run)
 
 
+def summarise_bus_hours(now: datetime | None = None) -> int:
+    """Count buses per line for every finished hour not summarised yet.
+
+    The last summarised hour is done again, in case positions for it arrived
+    late. Returns the number of (line, hour) rows written.
+    """
+    this_hour = (now or timezone.now()).replace(minute=0, second=0, microsecond=0)
+    last = BusLineHour.objects.aggregate(last=Max("hour"))["last"]
+    positions = BusPosition.objects.filter(observed_at__lt=this_hour)
+    if last:
+        positions = positions.filter(observed_at__gte=last)
+    rows = (
+        positions.annotate(hour=TruncHour("observed_at", tzinfo=UTC))
+        .values("line", "hour")
+        .annotate(buses=Count("bus", distinct=True), samples=Count("observed_at", distinct=True))
+    )
+    summaries = [BusLineHour(**row) for row in rows]
+    BusLineHour.objects.bulk_create(
+        summaries,
+        update_conflicts=True,
+        unique_fields=["line", "hour"],
+        update_fields=["buses", "samples"],
+    )
+    return len(summaries)
+
+
 def prune_bus_positions() -> int:
-    """Delete raw bus positions older than BUS_POSITIONS_KEEP_DAYS."""
+    """Delete raw bus positions older than BUS_POSITIONS_KEEP_DAYS, once summarised."""
+    summarise_bus_hours()
     cutoff = timezone.now() - timedelta(days=settings.BUS_POSITIONS_KEEP_DAYS)
     deleted, _ = BusPosition.objects.filter(observed_at__lt=cutoff).delete()
     log.info("pruned %s bus positions older than %s", deleted, cutoff)

@@ -25,6 +25,7 @@ Rarezas de los ficheros que el código tiene en cuenta:
 - `CarPark`: código, nombre, dirección y coordenadas.
 - `CarParkReading`: plazas libres de un aparcamiento a una hora. Única por (aparcamiento, hora).
 - `BusPosition`: posición de un autobús a una hora, con línea, sentido y última parada. Única por (autobús, hora).
+- `BusLineHour`: autobuses distintos de una línea en una hora. Se guarda siempre; es lo que queda de los autobuses cuando se borran las posiciones.
 - `CollectionRun`: cada intento de recogida, con su resultado (`stored`, `unchanged`, `failed`), la hora de los datos, las filas guardadas y descartadas, y el error si lo hubo.
 
 Las restricciones de unicidad hacen la recogida idempotente: si el trabajo corre dos veces sobre el mismo fichero, o dos ejecuciones se solapan, no hay duplicados.
@@ -45,7 +46,7 @@ Si alguna fuente falla, el comando termina con error para que el trabajo program
 Neon gratis da 0,5 GB. Cálculo aproximado:
 
 - Aparcamientos: 12 filas × 288 recogidas/día ≈ 3.500 filas al día. Se guardan todas, sin borrar.
-- Autobuses: ~100–200 filas × 288 ≈ 30.000–60.000 filas al día. Se borran a los 30 días (`BUS_POSITIONS_KEEP_DAYS`); antes de borrarlas, una fase posterior guardará agregados por línea y hora.
+- Autobuses: ~100–200 filas × 288 ≈ 30.000–60.000 filas al día. Se borran a los 30 días (`BUS_POSITIONS_KEEP_DAYS`), después de resumirlas por línea y hora en `BusLineHour`.
 
 ## Decisiones
 
