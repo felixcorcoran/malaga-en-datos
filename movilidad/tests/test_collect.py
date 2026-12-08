@@ -178,3 +178,15 @@ def test_positions_are_summarised_before_they_are_pruned(settings) -> None:  # t
     collect.prune_bus_positions()
     assert not BusPosition.objects.exists()
     assert BusLineHour.objects.get(line="1").buses == 1
+
+
+def test_a_busy_portal_is_asked_again() -> None:
+    answers = iter([503, 503, 200])
+
+    def handle(request: httpx.Request) -> httpx.Response:
+        status = next(answers)
+        body = (DATA / FILES[sources.BUSES]).read_bytes() if status == 200 else b""
+        return httpx.Response(status, content=body)
+
+    http = httpx.Client(base_url="https://x/recursos/", transport=httpx.MockTransport(handle))
+    assert collect.collect_buses(http).status == STORED

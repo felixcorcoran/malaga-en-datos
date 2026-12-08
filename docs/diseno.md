@@ -50,7 +50,7 @@ Neon gratis da 0,5 GB. Cálculo aproximado:
 
 ## Cerca de ti
 
-Capas de puntos del Ayuntamiento, importadas una vez a la semana con `manage.py import_places` (flujo `places.yml`) en el modelo `cerca.Place`:
+Capas de puntos del Ayuntamiento, importadas una vez a la semana con `manage.py import_places` (flujo `weekly.yml`) en el modelo `cerca.Place`:
 
 | Capa | Fichero | Notas |
 |---|---|---|
@@ -61,6 +61,12 @@ Capas de puntos del Ayuntamiento, importadas una vez a la semana con `manage.py 
 | Wifi municipal | `urbanismoEInfraestructura/sedesWifi/da_sedesWifi-4326.geojson` | |
 
 La capa de fuentes de agua potable existe en el portal pero su GeoJSON y su CSV vienen vacíos (diciembre de 2026). La búsqueda se explica en [0008](decisiones/0008-cerca-de-ti-sin-geodjango.md).
+
+## Presupuestos
+
+Un CSV por año en el portal (dataset `presupuestos-<año>`), importado entero cada semana con `manage.py import_budgets` en `BudgetLine` (todas las líneas) y `BudgetYear` (una fila por año). La página muestra solo al Ayuntamiento (entidad `77777` hasta 2018, `2` desde 2019), por política de gasto y capítulo, comparado con el año anterior. El fichero de 2024 viene sin el Ayuntamiento y no se muestra. Detalles en [0009](decisiones/0009-presupuestos-del-ayuntamiento.md).
+
+Las descargas reintentan dos veces (a los 2 y 5 segundos) cuando el portal responde 429 o 5xx: si recibe varias peticiones seguidas, a veces contesta 503.
 
 ## Decisiones
 

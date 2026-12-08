@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load money %}
+{% block title %}En qué gasta el Ayuntamiento{% if budget %} en {{ budget.year.year }}{% endif %} · Málaga en datos{% endblock %}
+{% block description %}El presupuesto del Ayuntamiento de Málaga, por áreas y año a año, desde 2011.{% endblock %}
+{% block content %}
+<h1>En qué gasta el Ayuntamiento</h1>
+{% if not years %}
+<p class="muted">Todavía no se han cargado los presupuestos.</p>
+{% else %}
+<nav class="chips" aria-label="Año">
+  {% for y in years %}<a href="?anio={{ y.year }}"{% if y.year == budget.year.year %} aria-current="page"{% endif %}>{{ y.year }}</a>{% endfor %}
+</nav>
+<p class="lead">Presupuesto aprobado para {{ budget.year.year }}: el Ayuntamiento prevé gastar <strong>{{ budget.spending|millions }}</strong>{% if budget.previous %} ({{ budget.change|change }} respecto a {{ budget.previous.year }}, cuando fueron {{ budget.previous_spending|millions }}){% endif %}.</p>
+
+<section>
+  <h2>Por áreas</h2>
+  <p class="muted small">Cada área según la clasificación oficial de los presupuestos locales.{% if budget.previous %} El porcentaje de la derecha es el cambio respecto a {{ budget.previous.year }}.{% endif %}</p>
+  {% include "gasto/_bars.html" with shares=budget.policies show_change=budget.previous %}
+</section>
+
+<div class="two">
+  <section>
+    <h2>Por tipo de gasto</h2>
+    {% include "gasto/_bars.html" with shares=budget.chapters show_change=budget.previous %}
+  </section>
+  <section>
+    <h2>De dónde sale el dinero</h2>
+    <p class="muted small">Ingresos previstos: {{ budget.income|millions }}.</p>
+    {% include "gasto/_bars.html" with shares=budget.income_chapters show_change=budget.previous %}
+  </section>
+</div>
+
+<section>
+  <h2>Año a año</h2>
+  <ul class="years" role="list">
+    {% for t in totals %}
+    <li{% if t.year == budget.year.year %} class="current"{% endif %}>
+      <span class="y">{{ t.year }}</span>
+      <span class="bar" aria-hidden="true"><span style="width: {{ t.share|stringformat:'.2f' }}%"></span></span>
+      <span class="amount">{% if t.spending %}{{ t.spending|millions }}{% else %}<span class="muted">incompleto</span>{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="muted small">Euros de cada año, sin ajustar por inflación.</p>
+</section>
+
+<section class="prose">
+  <h2>Cómo leerlo</h2>
+  <ul>
+    <li>Son los presupuestos <strong>aprobados</strong>, lo que el Ayuntamiento prevé gastar e ingresar, no lo que acaba gastando.</li>
+    <li>Solo cuenta el Ayuntamiento, no sus organismos ni empresas municipales. El dinero que les pasa aparece como transferencias: por ejemplo, lo que recibe la EMT está en «Transporte público».</li>
+    {% for y in incomplete %}<li>El fichero de {{ y.year }} que publica el portal no incluye al Ayuntamiento, así que ese año no se muestra.</li>{% endfor %}
+    <li>Fuente: <a href="https://datosabiertos.malaga.eu/dataset/?q=presupuestos">presupuestos en datosabiertos.malaga.eu</a>. Clasificación: Orden EHA/3565/2008, modificada por la Orden HAP/419/2014.</li>
+  </ul>
+</section>
+{% endif %}
+{% endblock %}
