@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static ago %}
+{% block title %}Cercanías {% if network %}de {{ network }} {% else %}en Andalucía {% endif %}ahora · Málaga en datos{% endblock %}
+{% block description %}Dónde está ahora cada tren de Cercanías {% if network %}de {{ network }}{% else %}de Málaga, Sevilla y Cádiz{% endif %} y cuánto retraso lleva, con los datos en tiempo real de Renfe.{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<p class="muted small"><a href="{% url 'transport' %}">Transporte metropolitano</a>{% if network %} › <a href="{% url 'trains' %}">Cercanías</a>{% endif %}</p>
+<h1>Cercanías {% if network %}de {{ network }}{% else %}en Andalucía{% endif %}, ahora</h1>
+<p class="lead">Dónde está cada tren y cuánto retraso lleva, según Renfe. Es la posición real, no la del horario.</p>
+<nav class="chips" aria-label="Núcleo">
+  <a href="{% url 'trains' %}"{% if not network %} aria-current="page"{% endif %}>Todos</a>
+  {% for s in summaries %}<a href="{% url 'trains_network' s.slug %}"{% if s.slug == slug %} aria-current="page"{% endif %}>{{ s.name }} <span class="muted">{{ s.trains }}</span></a>{% endfor %}
+</nav>
+{% if not has_stations %}
+<p class="muted">Todavía no se han cargado las estaciones.</p>
+{% elif failed %}
+<p class="note">No se ha podido consultar ahora a Renfe. Prueba otra vez en un rato.</p>
+{% elif not rows %}
+<p class="muted">Ahora no circula ningún tren{% if network %} en {{ network }}{% endif %}.</p>
+{% else %}
+<div class="split">
+  <section>
+    <h2>{{ rows|length }} tren{{ rows|length|pluralize:"es" }} en marcha</h2>
+    <ul class="list" role="list">
+      {% for r in rows %}
+      <li>
+        <span class="departure"><span class="line-badge small"{% if r.line and r.line.colour %} style="{{ r.line.badge_style }}"{% endif %}>{{ r.train.line }}</span> {{ r.where }}{% if not network %} <span class="muted small">{{ r.train.network_name }}</span>{% endif %}</span>
+        {% if r.train.delay_minutes is None %}<span class="muted small">sin dato</span>{% elif r.late %}<span class="tag bad">{{ r.train.delay_minutes }} min tarde</span>{% elif r.train.delay_minutes > 0 %}<span class="tag warn">{{ r.train.delay_minutes }} min</span>{% else %}<span class="tag ok">en hora</span>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="muted small">Posiciones de {{ seen_at|ago }}. Se actualizan cada pocos segundos: <a href="">recarga la página</a> para verlas de nuevo.</p>
+  </section>
+  <div id="map" class="map" aria-label="Mapa de los trenes" role="region"></div>
+</div>
+{{ markers|json_script:"markers" }}
+{% endif %}
+<p class="muted small">Fuente: Renfe, <a href="https://data.renfe.com/">data.renfe.com</a>, con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>.</p>
+{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/map.js' %}"></script>{% endblock %}

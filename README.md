@@ -17,6 +17,7 @@ El portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publica có
 - **Andalucía:** lo que de verdad gastó cada ayuntamiento andaluz desde 2014, por habitante y por áreas, qué parte de lo previsto llegó a gastar y cómo queda frente a los municipios de su tamaño. Su salud financiera (ahorro neto, remanente de tesorería, préstamos pedidos y devueltos). También lo que cada uno aprobó gastar al empezar el año, ya con el presupuesto de 2026, frente a lo que acabó gastando. Datos del Ministerio de Hacienda (CONPREL).
 - **Comparar ayuntamientos:** hasta cuatro municipios andaluces lado a lado, área por área, por habitante.
 - **Datos descargables y estado:** toda la historia guardada en CSV (`/datos/`) y una página que dice si cada fuente está al día (`/estado/`). Los importes se pueden ver descontando la inflación (IPC del INE).
+- **Cercanías ahora:** dónde está cada tren de Cercanías de Málaga, Sevilla y Cádiz y cuánto retraso lleva, con los datos en tiempo real de Renfe. Los consorcios de autobuses no publican posiciones, solo horarios.
 - **Imágenes para compartir:** cada ayuntamiento y cada aparcamiento tienen su propia vista previa con la cifra principal cuando se comparte el enlace.
 - **Bus metropolitano:** las líneas y paradas de los nueve consorcios de transporte metropolitano de Andalucía, con su recorrido, cuántos viajes hacen un día laborable y qué sale en la próxima hora de cada parada.
 
@@ -89,6 +90,6 @@ La recogida corre en GitHub Actions ([`collect.yml`](.github/workflows/collect.y
 
 ## Datos y licencia
 
-Datos: © Ayuntamiento de Málaga, [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu), bajo licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es). Cuentas de los ayuntamientos andaluces: Ministerio de Hacienda, [CONPREL](https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL). Bus metropolitano: información proporcionada por el [Portal de Datos Abiertos de la Red de Consorcios de Transporte de Andalucía](https://api.ctan.es/).
+Datos: © Ayuntamiento de Málaga, [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu), bajo licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es). Cuentas de los ayuntamientos andaluces: Ministerio de Hacienda, [CONPREL](https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL). Cercanías: Renfe, [data.renfe.com](https://data.renfe.com/), con licencia CC BY 4.0. Bus metropolitano: información proporcionada por el [Portal de Datos Abiertos de la Red de Consorcios de Transporte de Andalucía](https://api.ctan.es/).
 
 Código: [MIT](LICENSE).

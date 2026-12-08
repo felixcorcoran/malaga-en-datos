@@ -1,5 +1,6 @@
 // Draws the markers a page gives in <script id="markers" type="application/json">,
 // and the lines in <script id="paths">: [{"points": [[lat, lon], ...], "colour": "#c2410c"}].
+// A small marker can bring its own "colour".
 // With data-pick on the map, a tap on the map searches around that point.
 (function () {
   var element = document.getElementById("map");
@@ -23,7 +24,7 @@
     if (m.you) {
       marker = L.circleMarker([m.lat, m.lon], { radius: 9, weight: 3, color: "#fff", fillColor: "#0e7490", fillOpacity: 1 });
     } else if (m.small) {
-      var colour = colours[(m.layer || 0) % colours.length];
+      var colour = m.colour || colours[(m.layer || 0) % colours.length];
       marker = L.circleMarker([m.lat, m.lon], { radius: 6, weight: 1.5, color: "#fff", fillColor: colour, fillOpacity: 0.95 });
     } else {
       marker = L.marker([m.lat, m.lon], { title: m.label, alt: m.label });

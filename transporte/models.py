@@ -107,3 +107,43 @@ class FeedImport(models.Model):
 
     def __str__(self) -> str:
         return f"{self.imported_at:%Y-%m-%d}"
+
+
+class Station(models.Model):
+    """A Renfe Cercanías station in Andalucía, from Renfe's timetable."""
+
+    class Network(models.TextChoices):
+        SEVILLA = "30", "Sevilla"
+        CADIZ = "31", "Cádiz"
+        MALAGA = "32", "Málaga"
+
+    id = models.CharField(primary_key=True, max_length=10)
+    name = models.CharField(max_length=120)
+    lat = models.FloatField()
+    lon = models.FloatField()
+    network = models.CharField(max_length=2, choices=Network)
+
+    class Meta:
+        ordering = ["network", "name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+class TrainLine(models.Model):
+    network = models.CharField(max_length=2, choices=Station.Network)
+    code = models.CharField(max_length=10)
+    colour = models.CharField(max_length=7, blank=True)
+
+    class Meta:
+        ordering = ["network", "code"]
+        constraints = [
+            models.UniqueConstraint(fields=["network", "code"], name="one_train_line_per_code")
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.get_network_display()} {self.code}"
+
+    @property
+    def badge_style(self) -> str:
+        return Route(colour=self.colour).badge_style
