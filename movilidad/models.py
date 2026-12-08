@@ -116,3 +116,24 @@ class CollectionRun(models.Model):
 
     def __str__(self) -> str:
         return f"{self.source} {self.started_at:%Y-%m-%d %H:%M} {self.status}"
+
+
+class ForecastScore(models.Model):
+    """How far off the forecast was over the last days, replayed on what happened."""
+
+    car_park = models.OneToOneField(
+        CarPark, on_delete=models.CASCADE, primary_key=True, related_name="forecast_score"
+    )
+    days = models.PositiveSmallIntegerField(help_text="Past days with something to compare.")
+    checks = models.PositiveIntegerField(help_text="Forecasts compared with what happened.")
+    forecast_error = models.FloatField(help_text="Average miss of the forecast, in spaces.")
+    typical_error = models.FloatField(help_text="Average miss of the typical day alone.")
+    unchanged_error = models.FloatField(help_text="Average miss of 'it stays as it is now'.")
+    checked_at = models.DateTimeField()
+
+    def __str__(self) -> str:
+        return f"{self.car_park}: ±{self.forecast_error}"
+
+    @property
+    def better_than_both(self) -> bool:
+        return self.forecast_error <= min(self.typical_error, self.unchanged_error)

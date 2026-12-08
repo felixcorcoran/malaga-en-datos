@@ -9,7 +9,13 @@ from django.utils import timezone
 from andalucia.models import AccountsYear
 from cerca.models import Place
 from gasto.models import BudgetYear
-from movilidad.models import BusLineHour, BusPosition, CarParkReading, CollectionRun
+from movilidad.models import (
+    BusLineHour,
+    BusPosition,
+    CarParkReading,
+    CollectionRun,
+    ForecastScore,
+)
 from transporte.models import FeedImport
 
 # A five-minute collection older than this is late.
@@ -91,6 +97,7 @@ def imports() -> list[Imported]:
     budgets = BudgetYear.objects.aggregate(n=Count("year"), when=Max("imported_at"))
     accounts = AccountsYear.objects.aggregate(n=Count("year"), when=Max("imported_at"))
     feed = FeedImport.objects.order_by("-imported_at").first()
+    scores = ForecastScore.objects.aggregate(n=Count("car_park"), when=Max("checked_at"))
     return [
         Imported("Cerca de ti", places["when"], f"{places['n']} puntos"),
         Imported("Presupuestos de Málaga", budgets["when"], f"{budgets['n']} años"),
@@ -101,5 +108,8 @@ def imports() -> list[Imported]:
             "Bus metropolitano",
             feed.imported_at if feed else None,
             f"{feed.routes} líneas, {feed.stops} paradas" if feed else "",
+        ),
+        Imported(
+            "Acierto de la previsión de plazas", scores["when"], f"{scores['n']} aparcamientos"
         ),
     ]
