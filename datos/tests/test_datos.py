@@ -87,6 +87,7 @@ def test_accounts_download(client: Client) -> None:
     lines = b"".join(response.streaming_content).decode().splitlines()  # type: ignore[attr-defined]
     assert lines[0].startswith("codigo_ine,municipio,provincia,habitantes")
     assert lines[1].startswith("29003,Alfarnate,Málaga,1046,")
+    assert ",1146855.96,1697580.64," in lines[1]  # treasury surplus and cash
     assert len(lines) == 3
     assert client.get("/datos/andalucia/2001.csv").status_code == 404
 

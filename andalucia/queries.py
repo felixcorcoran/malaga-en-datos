@@ -414,3 +414,89 @@ def planned_and_spent(municipality: Municipality) -> list[PlannedAndSpent]:
         PlannedAndSpent(a.year_id, initial[a.year_id], a.planned_spending, a.spent)
         for a in accounts
     ]
+
+
+# Chapters that make up the ordinary running of a council.
+CURRENT_INCOME = ("1", "2", "3", "4", "5")
+CURRENT_SPENDING = ("1", "2", "3", "4")
+
+
+@dataclass(frozen=True)
+class Finances:
+    """How the council's money stood, from its settled accounts. Per person
+    figures come with the median of councils of the same size."""
+
+    population: int
+    current_income: Decimal
+    current_spending: Decimal
+    interest: Decimal
+    repaid: Decimal  # loans paid back (spending chapter 9)
+    borrowed: Decimal  # new loans (income chapter 9)
+    surplus: Decimal | None  # remanente de tesorería para gastos generales
+    cash: Decimal | None
+    typical_net_savings: Decimal | None
+    typical_surplus: Decimal | None
+
+    @property
+    def net_savings(self) -> Decimal:
+        """What ordinary income left after ordinary spending and paying back loans."""
+        return self.current_income - self.current_spending - self.repaid
+
+    @property
+    def net_savings_per_person(self) -> Decimal:
+        return self.net_savings / self.population
+
+    @property
+    def surplus_per_person(self) -> Decimal | None:
+        return self.surplus / self.population if self.surplus is not None else None
+
+    @property
+    def net_borrowing(self) -> Decimal:
+        return self.borrowed - self.repaid
+
+
+def _chapter_sums(accounts_ids: list[int]) -> dict[int, dict[tuple[str, str], Decimal]]:
+    found: dict[int, dict[tuple[str, str], Decimal]] = defaultdict(dict)
+    rows = Amount.objects.filter(accounts__in=accounts_ids, group=Amount.Group.CHAPTER).values_list(
+        "accounts", "kind", "code", "executed"
+    )
+    for accounts_id, kind, code, executed in rows:
+        found[accounts_id][(kind, code)] = executed
+    return found
+
+
+def _net_savings(chapters: dict[tuple[str, str], Decimal]) -> Decimal:
+    income = sum((chapters.get(("I", c), Decimal(0)) for c in CURRENT_INCOME), Decimal(0))
+    spending = sum((chapters.get(("G", c), Decimal(0)) for c in CURRENT_SPENDING), Decimal(0))
+    return income - spending - chapters.get(("G", "9"), Decimal(0))
+
+
+def finances(accounts: Accounts) -> Finances:
+    band = band_for(accounts.population)
+    peers = list(
+        _in_band(
+            Accounts.objects.filter(year=accounts.year_id, population__gt=0), band
+        ).values_list("id", "population", "treasury_surplus")
+    )
+    sums = _chapter_sums([accounts.id, *(p[0] for p in peers)])
+    own = sums.get(accounts.id, {})
+
+    def total(kind: str, codes: tuple[str, ...]) -> Decimal:
+        return sum((own.get((kind, c), Decimal(0)) for c in codes), Decimal(0))
+
+    return Finances(
+        population=accounts.population,
+        current_income=total("I", CURRENT_INCOME),
+        current_spending=total("G", CURRENT_SPENDING),
+        interest=total("G", ("3",)),
+        repaid=total("G", ("9",)),
+        borrowed=total("I", ("9",)),
+        surplus=accounts.treasury_surplus,
+        cash=accounts.cash,
+        typical_net_savings=median(
+            [_net_savings(sums[i]) / people for i, people, _ in peers if i in sums]
+        ),
+        typical_surplus=median(
+            [surplus / people for _, people, surplus in peers if surplus is not None]
+        ),
+    )

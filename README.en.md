@@ -14,7 +14,7 @@ The portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publishes 
 - **Near you (Cerca de ti):** bus stops with their lines, defibrillators, bike parking, taxi ranks and municipal wifi within 800 m of your location, a neighbourhood or any point on the map.
 
 - **Budgets (Presupuestos):** what the council plans to spend each year since 2011, by area and type of spending, where the money comes from and how it changes year on year.
-- **Andalucía:** what every Andalusian town council actually spent since 2014, per person and by area, how much of its budget it got to spend, and how it compares with councils of a similar size. Also what each approved to spend at the start of the year, already with the 2026 budget, against what it ended up spending. Data from the Ministry of Finance (CONPREL).
+- **Andalucía:** what every Andalusian town council actually spent since 2014, per person and by area, how much of its budget it got to spend, and how it compares with councils of a similar size. Its financial health (net savings, treasury surplus, loans taken and repaid). Also what each approved to spend at the start of the year, already with the 2026 budget, against what it ended up spending. Data from the Ministry of Finance (CONPREL).
 - **Compare councils:** up to four Andalusian councils side by side, area by area, per person.
 - **Downloads and status:** all the stored history as CSV (`/datos/`) and a page that says whether each source is up to date (`/estado/`). Amounts can be shown after inflation (INE's CPI).
 - **Metropolitan buses (Bus metropolitano):** the lines and stops of Andalucía's nine metropolitan transport consortia, with their route, how many trips they run on a working day and what leaves each stop in the next hour.

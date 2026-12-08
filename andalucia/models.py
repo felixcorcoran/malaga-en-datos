@@ -57,6 +57,15 @@ class Accounts(models.Model):
     spent = models.DecimalField(max_digits=15, decimal_places=2)
     planned_income = models.DecimalField(max_digits=15, decimal_places=2)
     income = models.DecimalField(max_digits=15, decimal_places=2)
+    treasury_surplus = models.DecimalField(
+        max_digits=15,
+        decimal_places=2,
+        null=True,
+        help_text="Remanente de tesorería para gastos generales at year end, council only.",
+    )
+    cash = models.DecimalField(
+        max_digits=15, decimal_places=2, null=True, help_text="Cash at year end, council only."
+    )
 
     class Meta:
         constraints = [

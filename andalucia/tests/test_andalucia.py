@@ -154,3 +154,37 @@ def test_pages(client: Client) -> None:
     assert "Seguridad y movilidad ciudadana" in council
     assert client.get("/andalucia/29067/?anio=2020").status_code == 404
     assert client.get("/andalucia/99999/").status_code == 404
+
+
+def test_reads_the_treasury_of_the_council_itself() -> None:
+    councils = conprel.read_councils(table("tb_inventario"), ["29"])
+    treasury = conprel.read_treasury(councils, table("tb_remanente"))
+    # Málaga's bodies have their own surplus rows; only the council's counts.
+    assert treasury["2306"] == conprel.Treasury(Decimal("122204721.43"), Decimal("321565606.61"))
+    assert treasury["2126"].surplus == Decimal("1146855.96")
+    assert "2104" not in treasury  # the Diputación is not a town council
+
+
+@pytest.mark.django_db
+def test_finances_and_their_section(client: Client) -> None:
+    store_year(2024, "https://x/2024", table)
+    malaga = Accounts.objects.get(year=2024, municipality="29067")
+    assert malaga.treasury_surplus == Decimal("122204721.43")
+    f = queries.finances(malaga)
+    assert f.repaid == Decimal("30388552.78") and f.borrowed == Decimal("60825777.55")
+    assert f.net_borrowing > 0
+    assert f.net_savings == f.current_income - f.current_spending - f.repaid
+    assert round(f.net_savings_per_person) == 280
+    page = client.get("/andalucia/29067/").content.decode()
+    assert "Su salud financiera en 2024" in page and "Su deuda creció" in page
+
+
+@pytest.mark.django_db
+def test_accounts_without_the_treasury_table_still_import() -> None:
+    def without(name: str) -> Iterator[conprel.Row]:
+        if name == "tb_remanente":
+            raise RuntimeError("mdb-export tb_remanente failed: no such table")
+        yield from table(name)
+
+    assert store_year(2024, "https://x/2024", without) == 2
+    assert Accounts.objects.get(year=2024, municipality="29067").treasury_surplus is None

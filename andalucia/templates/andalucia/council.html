@@ -30,6 +30,32 @@
   </section>
 </div>
 
+{% if finances %}{% with f=finances %}
+<section id="salud">
+  <h2>Su salud financiera en {{ year.year }}</h2>
+  <dl class="figures">
+    <div>
+      <dt>Ahorro neto</dt>
+      <dd>{{ f.net_savings_per_person|millions }}<small>/hab.</small></dd>
+      <dd class="muted small">{% if f.net_savings < 0 %}Sus ingresos corrientes no cubrieron el gasto corriente y la deuda que devolvió.{% else %}Lo que le sobró de los ingresos corrientes tras el gasto corriente y la deuda que devolvió.{% endif %}{% if f.typical_net_savings is not None %} Típico en su tamaño: {{ f.typical_net_savings|millions }}/hab.{% endif %}</dd>
+    </div>
+    {% if f.surplus is not None %}
+    <div>
+      <dt>Remanente para gastos generales</dt>
+      <dd>{{ f.surplus_per_person|millions }}<small>/hab.</small></dd>
+      <dd class="muted small">{{ f.surplus|millions }} al cerrar el año{% if f.cash is not None %}, con {{ f.cash|millions }} en caja{% endif %}.{% if f.typical_surplus is not None %} Típico en su tamaño: {{ f.typical_surplus|millions }}/hab.{% endif %}</dd>
+    </div>
+    {% endif %}
+    <div>
+      <dt>Préstamos</dt>
+      <dd>{% if f.net_borrowing > 0 %}+{% endif %}{{ f.net_borrowing|millions }}</dd>
+      <dd class="muted small">{% if f.borrowed or f.repaid %}Pidió {{ f.borrowed|millions }} y devolvió {{ f.repaid|millions }}{% if f.interest %}; pagó {{ f.interest|millions }} de intereses{% endif %}. {% if f.net_borrowing > 0 %}Su deuda creció.{% elif f.net_borrowing < 0 %}Su deuda bajó.{% endif %}{% else %}Ni pidió ni devolvió préstamos.{% endif %}</dd>
+    </div>
+  </dl>
+  <p class="muted small">Cálculos propios con las cuentas que el ayuntamiento envió a Hacienda: ingresos corrientes (capítulos 1 a 5) menos gastos corrientes (1 a 4) y devolución de préstamos (9). El remanente es el del ayuntamiento sin sus organismos: el dinero que le queda para gastar libremente al cerrar el año. Hacienda publica cuánto debe cada ayuntamiento solo en PDF, así que la deuda total no está aquí.</p>
+</section>
+{% endwith %}{% endif %}
+
 {% if history|length > 1 %}
 <section id="historia">
   <h2>Año a año</h2>

@@ -99,6 +99,8 @@ def accounts_rows(year: AccountsYear) -> Iterator[list[Any]]:
         "gasto_realizado",
         "ingreso_previsto",
         "ingreso_realizado",
+        "remanente_gastos_generales",
+        "fondos_liquidos",
         *(f"politica_{code}" for code in policies),
     ]
     spent: dict[int, dict[str, Any]] = {}
@@ -122,5 +124,7 @@ def accounts_rows(year: AccountsYear) -> Iterator[list[Any]]:
             a.spent,
             a.planned_income,
             a.income,
+            "" if a.treasury_surplus is None else a.treasury_surplus,
+            "" if a.cash is None else a.cash,
             *(by_policy.get(code, 0) for code in policies),
         ]
