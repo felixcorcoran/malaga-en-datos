@@ -15,6 +15,7 @@ The portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publishes 
 
 - **Budgets (Presupuestos):** what the council plans to spend each year since 2011, by area and type of spending, where the money comes from and how it changes year on year.
 - **Andalucía:** what every Andalusian town council actually spent since 2014, per person and by area, how much of its budget it got to spend, and how it compares with councils of a similar size. Data from the Ministry of Finance (CONPREL).
+- **Metropolitan buses (Bus metropolitano):** the lines and stops of Andalucía's nine metropolitan transport consortia, with their route, how many trips they run on a working day and what leaves each stop in the next hour.
 
 Next:
 
@@ -56,6 +57,7 @@ uv run python manage.py collect buses      # buses only
 uv run python manage.py collect --prune    # and delete old positions
 uv run python manage.py import_places      # "Near you" layers (once a week)
 uv run python manage.py import_budgets     # budgets since 2011 (once a week)
+uv run python manage.py import_transport   # metropolitan bus lines and stops (once a week)
 uv run python manage.py import_accounts    # Andalusian councils' accounts, last two years (needs mdbtools; --all for every year since 2014)
 ```
 
@@ -77,11 +79,11 @@ The site is published on [Vercel](https://vercel.com) ([decision 0007](docs/deci
 Collection runs on GitHub Actions ([`collect.yml`](.github/workflows/collect.yml)) every 5 minutes and writes to Neon. To turn it on:
 
 1. Create a [Neon](https://neon.tech) project (free plan, no card) and copy its connection string.
-2. In the repository, *Settings → Secrets and variables → Actions*: add the `DATABASE_URL` secret and the `COLLECT_ENABLED` variable set to `true`. That also turns on, on Mondays, the "Near you" layers and the budgets ([`weekly.yml`](.github/workflows/weekly.yml)), and every month the Andalusian councils' accounts ([`accounts.yml`](.github/workflows/accounts.yml)). The first time, run that one by hand (*Actions → Andalusian accounts → Run workflow*) with `years` set to `all`: it takes about an hour.
+2. In the repository, *Settings → Secrets and variables → Actions*: add the `DATABASE_URL` secret and the `COLLECT_ENABLED` variable set to `true`. That also turns on, on Mondays, the "Near you" layers, the budgets and the metropolitan buses ([`weekly.yml`](.github/workflows/weekly.yml)), and every month the Andalusian councils' accounts ([`accounts.yml`](.github/workflows/accounts.yml)). The first time, run that one by hand (*Actions → Andalusian accounts → Run workflow*) with `years` set to `all`: it takes about an hour.
 3. The repository must be public for unlimited Actions minutes.
 
 ## Data and licence
 
-Data: © Ayuntamiento de Málaga, [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Andalusian councils' accounts: Ministry of Finance, [CONPREL](https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL).
+Data: © Ayuntamiento de Málaga, [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Andalusian councils' accounts: Ministry of Finance, [CONPREL](https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL). Metropolitan buses: information provided by the [open data portal of the Red de Consorcios de Transporte de Andalucía](https://api.ctan.es/).
 
 Code: [MIT](LICENSE).

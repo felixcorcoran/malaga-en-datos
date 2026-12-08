@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Líneas del {{ area.name }} · Málaga en datos{% endblock %}
+{% block description %}Las {{ routes|length }} líneas de autobús metropolitano del {{ area.name }}.{% endblock %}
+{% block content %}
+<p class="muted small"><a href="{% url 'transport' %}">Autobuses metropolitanos</a> › {{ area.name }}</p>
+<h1>{{ area.name }}</h1>
+<p class="lead">{{ routes|length }} línea{{ routes|length|pluralize }}. El número de la derecha son los viajes de un miércoles normal{% if feed %} ({{ feed.reference_day|date:"j/n/Y" }}){% endif %}, sumando ida y vuelta.</p>
+<ul class="list" role="list">
+  {% for r in routes %}
+  <li>
+    <a href="{% url 'route' r.id %}"><span><span class="line-badge small"{% if r.colour %} style="{{ r.badge_style }}"{% endif %}>{{ r.code }}</span> <strong>{{ r.name }}</strong></span>{% if r.kind == "boat" %}<span class="muted">Barco</span>{% endif %}</a>
+    <span class="free">{% if r.weekday_trips %}{{ r.weekday_trips }} <small>viajes</small>{% else %}<small>sin servicio ese día</small>{% endif %}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% include "transporte/_source.html" %}
+{% endblock %}

@@ -1,4 +1,5 @@
-// Draws the markers a page gives in <script id="markers" type="application/json">.
+// Draws the markers a page gives in <script id="markers" type="application/json">,
+// and the lines in <script id="paths">: [{"points": [[lat, lon], ...], "colour": "#c2410c"}].
 // With data-pick on the map, a tap on the map searches around that point.
 (function () {
   var element = document.getElementById("map");
@@ -12,6 +13,11 @@
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   }).addTo(map);
   var bounds = [];
+  var paths = document.getElementById("paths");
+  (paths ? JSON.parse(paths.textContent) || [] : []).forEach(function (p) {
+    L.polyline(p.points, { color: p.colour || "#c2410c", weight: 4, opacity: 0.8 }).addTo(map);
+    p.points.forEach(function (point) { bounds.push(point); });
+  });
   markers.forEach(function (m) {
     var marker;
     if (m.you) {

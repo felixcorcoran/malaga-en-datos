@@ -163,3 +163,7 @@ a.card:hover { border-color: var(--accent); }
 .compare .bar { position: relative; overflow: visible; }
 .compare .bar span { display: block; height: 100%; border-radius: 4px; }
 .compare .bar i { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--text); }
+.stops { margin: 0; padding-left: 1.6em; display: grid; gap: 4px; }
+.stops a { color: var(--text); }
+.list a.line-badge { display: inline-block; }
+.departure { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
