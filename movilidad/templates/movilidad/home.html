@@ -20,11 +20,10 @@
     <p>autobuses en la calle, en {{ line_count }} líneas</p>
     {% else %}<p>Todavía no hay datos.</p>{% endif %}
   </a>
-  <div class="card soon">
+  <a class="card" href="{% url 'near' %}">
     <h2>Cerca de ti</h2>
-    <p>Fuentes, desfibriladores, wifi municipal y aparcamientos de bici alrededor de cualquier punto.</p>
-    <p class="muted">Próximamente</p>
-  </div>
+    <p>Paradas de autobús, desfibriladores, aparcamientos de bici, paradas de taxi y wifi municipal alrededor de cualquier punto.</p>
+  </a>
   <div class="card soon">
     <h2>En qué gasta el Ayuntamiento</h2>
     <p>Los presupuestos municipales desde 2011, por áreas y año a año.</p>

@@ -48,6 +48,20 @@ Neon gratis da 0,5 GB. Cálculo aproximado:
 - Aparcamientos: 12 filas × 288 recogidas/día ≈ 3.500 filas al día. Se guardan todas, sin borrar.
 - Autobuses: ~100–200 filas × 288 ≈ 30.000–60.000 filas al día. Se borran a los 30 días (`BUS_POSITIONS_KEEP_DAYS`), después de resumirlas por línea y hora en `BusLineHour`.
 
+## Cerca de ti
+
+Capas de puntos del Ayuntamiento, importadas una vez a la semana con `manage.py import_places` (flujo `places.yml`) en el modelo `cerca.Place`:
+
+| Capa | Fichero | Notas |
+|---|---|---|
+| Paradas de la EMT | `transporte/EMT/EMTLineasYParadas/lineasyparadas.csv` | Una fila por parada y línea; se agrupa en una parada con sus líneas |
+| Desfibriladores | `da_desfibriladores-4326.geojson` | Los que van en autobuses no tienen id y se mueven: se descartan |
+| Aparcamientos de bici | `transporte/trafico/da_aparcamientosBici-4326.geojson` | Con número de plazas |
+| Paradas de taxi | `transporte/paradasTaxis/da_transporte_paradasTaxi-4326.geojson` | Con horario |
+| Wifi municipal | `urbanismoEInfraestructura/sedesWifi/da_sedesWifi-4326.geojson` | |
+
+La capa de fuentes de agua potable existe en el portal pero su GeoJSON y su CSV vienen vacíos (diciembre de 2026). La búsqueda se explica en [0008](decisiones/0008-cerca-de-ti-sin-geodjango.md).
+
 ## Decisiones
 
 Ver [decisiones/](decisiones/).

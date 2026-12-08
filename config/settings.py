@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "movilidad",
+    "cerca",
 ]
 
 MIDDLEWARE = [
@@ -135,6 +136,7 @@ CELERY_BEAT_SCHEDULE = {
     "collect-car-parks": {"task": "movilidad.tasks.collect_car_parks", "schedule": 300.0},
     "collect-buses": {"task": "movilidad.tasks.collect_buses", "schedule": 300.0},
     "summarise-bus-hours": {"task": "movilidad.tasks.summarise_bus_hours", "schedule": 3600.0},
+    "import-places": {"task": "cerca.tasks.import_places", "schedule": 7 * 86400.0},
     "prune-bus-positions": {"task": "movilidad.tasks.prune_bus_positions", "schedule": 86400.0},
 }
 

@@ -11,9 +11,10 @@ El portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publica có
 - **Recogida:** aparcamientos y autobuses, cada 5 minutos, con registro de cada intento. Funcionando desde el 8 de diciembre de 2026.
 - **Moverse:** plazas libres ahora en cada aparcamiento, autobuses por línea en un mapa, y cada día comparado con un día normal de la misma semana.
 
+- **Cerca de ti:** paradas de autobús con sus líneas, desfibriladores, aparcamientos de bici, paradas de taxi y wifi municipal a menos de 800 m de tu ubicación, de un barrio o de cualquier punto del mapa.
+
 Después vendrán:
 
-- **Cerca de ti**: qué hay alrededor de un punto del mapa (GeoDjango y PostGIS).
 - **En qué gasta el Ayuntamiento**: contratos y presupuestos.
 - **El día a día**: el resto de conjuntos de datos que merezcan la pena.
 
@@ -40,7 +41,7 @@ Con Docker:
 docker compose up --build
 ```
 
-Levanta la web en http://localhost:8000, Postgres con PostGIS (puerto 5433), Redis, un worker de Celery y Celery beat, que recoge los datos cada 5 minutos. El admin está en `/admin` (crea un usuario con `docker compose exec web python manage.py createsuperuser`).
+Levanta la web en http://localhost:8000, Postgres con PostGIS (puerto 5433), Redis, un worker de Celery y Celery beat, que recoge los datos cada 5 minutos. El admin está en `/admin` (crea un usuario con `docker compose exec web python manage.py createsuperuser`). Las capas de «Cerca de ti» se cargan una vez a la semana; la primera vez, con `docker compose exec web python manage.py import_places`.
 
 Sin Docker, con [uv](https://docs.astral.sh/uv/) y un Postgres propio:
 
@@ -51,6 +52,7 @@ uv run python manage.py migrate
 uv run python manage.py collect            # aparcamientos y autobuses
 uv run python manage.py collect buses      # solo autobuses
 uv run python manage.py collect --prune    # y borra posiciones antiguas
+uv run python manage.py import_places      # capas de «Cerca de ti» (una vez a la semana)
 ```
 
 `collect` termina con error si alguna fuente falla, para que un trabajo programado se vea en rojo.
@@ -71,7 +73,7 @@ La web se publica en [Vercel](https://vercel.com) ([decisión 0007](docs/decisio
 La recogida corre en GitHub Actions ([`collect.yml`](.github/workflows/collect.yml)) cada 5 minutos y escribe en Neon. Para activarla:
 
 1. Crea un proyecto en [Neon](https://neon.tech) (plan gratuito, sin tarjeta) y copia la cadena de conexión.
-2. En el repositorio, *Settings → Secrets and variables → Actions*: añade el secreto `DATABASE_URL` y la variable `COLLECT_ENABLED` con el valor `true`.
+2. En el repositorio, *Settings → Secrets and variables → Actions*: añade el secreto `DATABASE_URL` y la variable `COLLECT_ENABLED` con el valor `true`. Con eso corren también las capas de «Cerca de ti» ([`places.yml`](.github/workflows/places.yml), los lunes).
 3. El repositorio tiene que ser público para que los minutos de Actions sean ilimitados.
 
 ## Datos y licencia
