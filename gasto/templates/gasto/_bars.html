@@ -1,0 +1,17 @@
+{% load money %}
+<ul class="bars" role="list">
+  {% for s in shares %}
+  <li>
+    <div class="bar-label">
+      <span class="name">{{ s.name }}</span>
+      {% if s.hint %}<span class="muted">{{ s.hint }}</span>{% endif %}
+    </div>
+    <div class="bar-figures">
+      <span class="amount">{{ s.amount|millions }}</span>
+      <span class="muted">{{ s.share|percent }}</span>
+      {% if show_change %}<span class="delta{% if s.change is not None and s.change > 0.05 %} up{% elif s.change is not None and s.change < -0.05 %} down{% endif %}" title="Respecto a {{ budget.previous.year }}">{{ s.change|change }}</span>{% endif %}
+    </div>
+    <div class="bar" aria-hidden="true"><span style="width: {{ s.share|stringformat:'.2f' }}%"></span></div>
+  </li>
+  {% endfor %}
+</ul>

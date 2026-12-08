@@ -12,9 +12,11 @@ Files (datosabiertos.malaga.eu, CC BY 4.0):
 import csv
 import io
 import logging
+import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from email.utils import parsedate_to_datetime
+from typing import Any
 from zoneinfo import ZoneInfo
 
 import httpx
@@ -165,12 +167,32 @@ class Download:
     last_modified: datetime | None
 
 
+# The portal answers 503 when asked several things in a row; a short wait helps.
+RETRY_STATUSES = {429, 502, 503, 504}
+RETRY_WAITS = (2.0, 5.0)
+
+
+def get(http: httpx.Client, url: str, **kwargs: Any) -> httpx.Response:
+    """GET with a couple of retries on busy answers. Raises SourceError."""
+    for wait in (*RETRY_WAITS, None):
+        try:
+            response = http.get(url, **kwargs)
+            if response.status_code in RETRY_STATUSES and wait is not None:
+                time.sleep(wait)
+                continue
+            response.raise_for_status()
+            return response
+        except httpx.HTTPStatusError as error:
+            raise SourceError(f"{url}: HTTP {error.response.status_code}") from error
+        except httpx.HTTPError as error:
+            if wait is None:
+                raise SourceError(f"{url}: {error}") from error
+            time.sleep(wait)
+    raise AssertionError("unreachable")
+
+
 def download(http: httpx.Client, path: str) -> Download:
-    try:
-        response = http.get(path)
-        response.raise_for_status()
-    except httpx.HTTPError as error:
-        raise SourceError(f"{path}: {error}") from error
+    response = get(http, path)
     header = response.headers.get("last-modified")
     try:
         last_modified = parsedate_to_datetime(header) if header else None

@@ -13,9 +13,10 @@ The portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publishes 
 
 - **Near you (Cerca de ti):** bus stops with their lines, defibrillators, bike parking, taxi ranks and municipal wifi within 800 m of your location, a neighbourhood or any point on the map.
 
+- **Budgets (Presupuestos):** what the council plans to spend each year since 2011, by area and type of spending, where the money comes from and how it changes year on year.
+
 Next:
 
-- **Where the council spends**: contracts and budgets.
 - **Day to day**: the rest of the datasets worth showing.
 
 ## How it works
@@ -41,7 +42,7 @@ With Docker:
 docker compose up --build
 ```
 
-This starts the site on http://localhost:8000, Postgres with PostGIS (port 5433), Redis, a Celery worker and Celery beat, which collects every 5 minutes. The admin is at `/admin` (create a user with `docker compose exec web python manage.py createsuperuser`). The "Near you" layers load once a week; the first time, run `docker compose exec web python manage.py import_places`.
+This starts the site on http://localhost:8000, Postgres with PostGIS (port 5433), Redis, a Celery worker and Celery beat, which collects every 5 minutes. The admin is at `/admin` (create a user with `docker compose exec web python manage.py createsuperuser`). The "Near you" layers load once a week; the first time, run `docker compose exec web python manage.py import_places`, and the same with `import_budgets`.
 
 Without Docker, with [uv](https://docs.astral.sh/uv/) and your own Postgres:
 
@@ -53,6 +54,7 @@ uv run python manage.py collect            # car parks and buses
 uv run python manage.py collect buses      # buses only
 uv run python manage.py collect --prune    # and delete old positions
 uv run python manage.py import_places      # "Near you" layers (once a week)
+uv run python manage.py import_budgets     # budgets since 2011 (once a week)
 ```
 
 `collect` exits with an error if any source fails, so a scheduled job shows red.
@@ -73,7 +75,7 @@ The site is published on [Vercel](https://vercel.com) ([decision 0007](docs/deci
 Collection runs on GitHub Actions ([`collect.yml`](.github/workflows/collect.yml)) every 5 minutes and writes to Neon. To turn it on:
 
 1. Create a [Neon](https://neon.tech) project (free plan, no card) and copy its connection string.
-2. In the repository, *Settings → Secrets and variables → Actions*: add the `DATABASE_URL` secret and the `COLLECT_ENABLED` variable set to `true`. That also turns on the "Near you" layers ([`places.yml`](.github/workflows/places.yml), on Mondays).
+2. In the repository, *Settings → Secrets and variables → Actions*: add the `DATABASE_URL` secret and the `COLLECT_ENABLED` variable set to `true`. That also turns on, on Mondays, the "Near you" layers and the budgets ([`weekly.yml`](.github/workflows/weekly.yml)).
 3. The repository must be public for unlimited Actions minutes.
 
 ## Data and licence

@@ -1,0 +1,50 @@
+name: Weekly
+
+# Once a week, refresh what changes rarely: the point layers behind "Cerca de
+# ti" and the approved budgets. Each runs as its own job, so one failing does
+# not stop the other.
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: weekly
+  cancel-in-progress: false
+
+jobs:
+  places:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ vars.COLLECT_ENABLED == 'true' }}
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked --no-dev
+      - run: echo "DJANGO_SECRET_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: uv run python manage.py migrate --no-input
+      - run: uv run python manage.py import_places
+
+  budgets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # After places (which runs the migrations), whether it worked or not.
+    needs: places
+    if: ${{ always() && vars.COLLECT_ENABLED == 'true' }}
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked --no-dev
+      - run: echo "DJANGO_SECRET_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: uv run python manage.py import_budgets

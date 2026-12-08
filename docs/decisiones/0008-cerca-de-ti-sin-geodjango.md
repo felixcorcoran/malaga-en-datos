@@ -12,7 +12,7 @@ GeoDjango necesita las librerías GDAL y GEOS instaladas en el servidor. Vercel 
 
 Guardar latitud y longitud como números, con un índice sobre ambas. Para buscar: filtrar en la base de datos por una caja de ±800 m alrededor del punto, y calcular en Python la distancia exacta (haversine) de los pocos puntos que caen dentro.
 
-Las capas se importan con `manage.py import_places` una vez a la semana (flujo `places.yml`). Una capa que no se descarga o llega vacía se deja como estaba: un mal día del portal no vacía el mapa.
+Las capas se importan con `manage.py import_places` una vez a la semana (flujo `weekly.yml`). Una capa que no se descarga o llega vacía se deja como estaba: un mal día del portal no vacía el mapa.
 
 ## Consecuencias
 
