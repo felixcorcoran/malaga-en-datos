@@ -1,5 +1,5 @@
-"""What the Andalucía pages show: councils' settled budgets compared per
-person, with councils of a similar size."""
+"""What the council pages show: settled budgets compared per person with
+councils of a similar size in the same autonomous community."""
 
 import statistics
 from collections import defaultdict
@@ -12,7 +12,16 @@ from django.db.models import DecimalField, ExpressionWrapper, F, QuerySet
 from gasto.classification import INCOME_CHAPTERS, POLICIES, SPENDING_CHAPTERS
 
 from .importer import sort_name
-from .models import Accounts, AccountsYear, Amount, InitialAmount, InitialBudget, Municipality
+from .models import (
+    Accounts,
+    AccountsYear,
+    Amount,
+    InitialAmount,
+    InitialBudget,
+    Municipality,
+    Province,
+    Region,
+)
 
 
 @dataclass(frozen=True)
@@ -60,8 +69,19 @@ def _in_band[Q: QuerySet[Any]](accounts: Q, band: Band) -> Q:
     return accounts.filter(population__lt=band.high) if band.high else accounts
 
 
+def _peers(year_id: int, region_id: str, band: Band) -> QuerySet[Accounts]:
+    """Councils of the same size and autonomous community that reported that year."""
+    return _in_band(
+        Accounts.objects.filter(
+            year=year_id, population__gt=0, municipality__province__region_id=region_id
+        ),
+        band,
+    )
+
+
 def listing(
     year: AccountsYear,
+    region: Region | None = None,
     province: str = "",
     band: Band | None = None,
     query: str = "",
@@ -78,6 +98,8 @@ def listing(
             ),
         )
     )
+    if region:
+        rows = rows.filter(municipality__province__region=region)
     if province:
         rows = rows.filter(municipality__province_id=province)
     if band:
@@ -114,6 +136,7 @@ class Line:
 @dataclass(frozen=True)
 class Detail:
     accounts: Accounts
+    region: Region
     band: Band
     peers: int
     typical_per_person: Decimal | None
@@ -129,9 +152,8 @@ class Detail:
         return self.accounts.spent / self.accounts.population
 
 
-def _peer_medians(year: AccountsYear, band: Band, kind: str, group: str) -> dict[str, Decimal]:
+def _peer_medians(peers: QuerySet[Accounts], kind: str, group: str) -> dict[str, Decimal]:
     """Median per person for each code; a council with nothing in a code counts as zero."""
-    peers = _in_band(Accounts.objects.filter(year=year, population__gt=0), band)
     count = peers.count()
     values: dict[str, list[Decimal]] = defaultdict(list)
     for code, executed, population in Amount.objects.filter(
@@ -171,29 +193,31 @@ def _lines(
 def detail(municipality: Municipality, year: AccountsYear) -> Detail | None:
     accounts = (
         Accounts.objects.filter(municipality=municipality, year=year, population__gt=0)
-        .select_related("municipality__province", "year")
+        .select_related("municipality__province__region", "year")
         .first()
     )
     if accounts is None:
         return None
+    region = accounts.municipality.province.region
     band = band_for(accounts.population)
-    peers = list(
-        _in_band(Accounts.objects.filter(year=year, population__gt=0), band).values_list(
-            "spent", "planned_spending", "population"
-        )
-    )
-    per_person = [spent / population for spent, _, population in peers]
-    execution = [float(spent / planned * 100) for spent, planned, _ in peers if planned]
+    peers = _peers(year.year, region.code, band)
+    found = list(peers.values_list("spent", "planned_spending", "population"))
+    per_person = [spent / population for spent, _, population in found]
+    execution = [float(spent / planned * 100) for spent, planned, _ in found if planned]
 
-    out, into = Amount.Kind.SPENDING, Amount.Kind.INCOME
-    policy, chapter = Amount.Group.POLICY, Amount.Group.CHAPTER
-    policies = _lines(accounts, out, policy, POLICIES, _peer_medians(year, band, out, policy))
-    chapters = _lines(
-        accounts, out, chapter, SPENDING_CHAPTERS, _peer_medians(year, band, out, chapter)
-    )
-    income = _lines(
-        accounts, into, chapter, INCOME_CHAPTERS, _peer_medians(year, band, into, chapter)
-    )
+    policies: list[Line] = []
+    chapters: list[Line] = []
+    income: list[Line] = []
+    if accounts.amounts.exists():  # the breakdown is only kept for some regions
+        out, into = Amount.Kind.SPENDING, Amount.Kind.INCOME
+        policy, chapter = Amount.Group.POLICY, Amount.Group.CHAPTER
+        policies = _lines(accounts, out, policy, POLICIES, _peer_medians(peers, out, policy))
+        chapters = _lines(
+            accounts, out, chapter, SPENDING_CHAPTERS, _peer_medians(peers, out, chapter)
+        )
+        income = _lines(
+            accounts, into, chapter, INCOME_CHAPTERS, _peer_medians(peers, into, chapter)
+        )
     widest = [
         max(line.per_person, line.typical or Decimal(0)) for line in (*policies, *chapters, *income)
     ]
@@ -204,8 +228,9 @@ def detail(municipality: Municipality, year: AccountsYear) -> Detail | None:
     )
     return Detail(
         accounts=accounts,
+        region=region,
         band=band,
-        peers=len(peers),
+        peers=len(found),
         typical_per_person=median(per_person),
         typical_execution=statistics.median(execution) if execution else None,
         policies=policies,
@@ -217,8 +242,10 @@ def detail(municipality: Municipality, year: AccountsYear) -> Detail | None:
 
 
 @dataclass(frozen=True)
-class ProvinceSummary:
-    code: str
+class AreaSummary:
+    """A province or an autonomous community; ``key`` is what the listing filters on."""
+
+    key: str
     name: str
     councils: int
     population: int
@@ -230,28 +257,35 @@ class ProvinceSummary:
         return self.spent / self.population if self.population else None
 
 
-def provinces(year: AccountsYear) -> list[ProvinceSummary]:
+def areas(year: AccountsYear, region: Region | None = None) -> list[AreaSummary]:
+    """Each autonomous community, or each province of one."""
+    rows = Accounts.objects.filter(year=year, population__gt=0)
+    if region:
+        rows = rows.filter(municipality__province__region=region)
+        by = ("municipality__province_id", "municipality__province__name")
+    else:
+        by = ("municipality__province__region__slug", "municipality__province__region__name")
     grouped: dict[tuple[str, str], list[tuple[Decimal, int]]] = defaultdict(list)
-    for code, name, spent, population in Accounts.objects.filter(
-        year=year, population__gt=0
-    ).values_list(
-        "municipality__province_id", "municipality__province__name", "spent", "population"
-    ):
-        grouped[(code, name)].append((spent, population))
+    for key, name, spent, population in rows.values_list(*by, "spent", "population"):
+        grouped[(key, name)].append((spent, population))
     return sorted(
         (
-            ProvinceSummary(
-                code=code,
+            AreaSummary(
+                key=key,
                 name=name,
                 councils=len(rows),
                 population=sum(p for _, p in rows),
                 spent=sum((s for s, _ in rows), Decimal(0)),
                 typical_per_person=median([s / p for s, p in rows]),
             )
-            for (code, name), rows in grouped.items()
+            for (key, name), rows in grouped.items()
         ),
         key=lambda p: p.name,
     )
+
+
+def provinces_of(region: Region | None) -> QuerySet[Province]:
+    return region.provinces.all() if region else Province.objects.select_related("region")
 
 
 MAX_COMPARED = 4
@@ -416,11 +450,6 @@ def planned_and_spent(municipality: Municipality) -> list[PlannedAndSpent]:
     ]
 
 
-# Chapters that make up the ordinary running of a council.
-CURRENT_INCOME = ("1", "2", "3", "4", "5")
-CURRENT_SPENDING = ("1", "2", "3", "4")
-
-
 @dataclass(frozen=True)
 class Finances:
     """How the council's money stood, from its settled accounts. Per person
@@ -455,48 +484,26 @@ class Finances:
         return self.borrowed - self.repaid
 
 
-def _chapter_sums(accounts_ids: list[int]) -> dict[int, dict[tuple[str, str], Decimal]]:
-    found: dict[int, dict[tuple[str, str], Decimal]] = defaultdict(dict)
-    rows = Amount.objects.filter(accounts__in=accounts_ids, group=Amount.Group.CHAPTER).values_list(
-        "accounts", "kind", "code", "executed"
-    )
-    for accounts_id, kind, code, executed in rows:
-        found[accounts_id][(kind, code)] = executed
-    return found
-
-
-def _net_savings(chapters: dict[tuple[str, str], Decimal]) -> Decimal:
-    income = sum((chapters.get(("I", c), Decimal(0)) for c in CURRENT_INCOME), Decimal(0))
-    spending = sum((chapters.get(("G", c), Decimal(0)) for c in CURRENT_SPENDING), Decimal(0))
-    return income - spending - chapters.get(("G", "9"), Decimal(0))
-
-
 def finances(accounts: Accounts) -> Finances:
-    band = band_for(accounts.population)
-    peers = list(
-        _in_band(
-            Accounts.objects.filter(year=accounts.year_id, population__gt=0), band
-        ).values_list("id", "population", "treasury_surplus")
+    region = Province.objects.values_list("region", flat=True).get(
+        municipalities=accounts.municipality_id
     )
-    sums = _chapter_sums([accounts.id, *(p[0] for p in peers)])
-    own = sums.get(accounts.id, {})
-
-    def total(kind: str, codes: tuple[str, ...]) -> Decimal:
-        return sum((own.get((kind, c), Decimal(0)) for c in codes), Decimal(0))
-
+    peers = _peers(accounts.year_id, region, band_for(accounts.population)).values_list(
+        "population", "current_income", "current_spending", "repaid", "treasury_surplus"
+    )
     return Finances(
         population=accounts.population,
-        current_income=total("I", CURRENT_INCOME),
-        current_spending=total("G", CURRENT_SPENDING),
-        interest=total("G", ("3",)),
-        repaid=total("G", ("9",)),
-        borrowed=total("I", ("9",)),
+        current_income=accounts.current_income,
+        current_spending=accounts.current_spending,
+        interest=accounts.interest,
+        repaid=accounts.repaid,
+        borrowed=accounts.borrowed,
         surplus=accounts.treasury_surplus,
         cash=accounts.cash,
         typical_net_savings=median(
-            [_net_savings(sums[i]) / people for i, people, _ in peers if i in sums]
+            [(income - spending - repaid) / people for people, income, spending, repaid, _ in peers]
         ),
         typical_surplus=median(
-            [surplus / people for _, people, surplus in peers if surplus is not None]
+            [surplus / people for people, *_, surplus in peers if surplus is not None]
         ),
     )

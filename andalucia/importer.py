@@ -1,9 +1,12 @@
-"""Import a year of settled accounts, or of initial budgets, for Andalusian councils.
+"""Import a year of settled accounts, or of initial budgets, for every town council in Spain.
 
 Both come from CONPREL. The national file is a 30-55 MB zip holding a
-300-450 MB Access database, so it is streamed to a temporary folder, read with
-mdb-export, and only Andalusian town councils are kept. A year is replaced
-whole, in one transaction.
+300-450 MB Access database, so it is streamed to a temporary folder and read
+with mdb-export. A year is replaced whole, in one transaction.
+
+Every council gets its totals. The breakdown by chapter and policy (Amount,
+InitialAmount) is kept only for the regions in ``DETAILED``: for all of Spain
+and every year it would not fit the free database (see ADR 0018).
 """
 
 import logging
@@ -14,6 +17,7 @@ from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from functools import cached_property
 from pathlib import Path
 
 import httpx
@@ -29,11 +33,15 @@ from .models import (
     InitialBudgetYear,
     Municipality,
     Province,
+    Region,
 )
 
 log = logging.getLogger(__name__)
 
 Table = Callable[[str], Iterable[conprel.Row]]
+
+# Regions whose councils keep the breakdown by chapter and policy.
+DETAILED = frozenset({conprel.ANDALUCIA})
 
 
 @dataclass(frozen=True)
@@ -93,6 +101,18 @@ def _amounts(accounts: Accounts, read: conprel.Accounts) -> Iterator[Amount]:
         )
 
 
+# Chapters that make up the ordinary running of a council.
+CURRENT_INCOME = ("1", "2", "3", "4", "5")
+CURRENT_SPENDING = ("1", "2", "3", "4")
+
+
+def _executed(read: conprel.Accounts, kind: str, chapters: tuple[str, ...]) -> Decimal:
+    return sum(
+        (f.executed for (k, c), f in read.chapters.items() if k == kind and c in chapters),
+        Decimal(0),
+    )
+
+
 def _total(read: conprel.Accounts, kind: str, planned: bool) -> Decimal:
     figures = [f for (k, _), f in read.chapters.items() if k == kind]
     if planned:
@@ -100,16 +120,44 @@ def _total(read: conprel.Accounts, kind: str, planned: bool) -> Decimal:
     return sum((f.executed for f in figures), Decimal(0))
 
 
-def _read_councils(table: Table) -> tuple[list[conprel.Province], dict[str, conprel.Council]]:
+@dataclass(frozen=True)
+class Places:
+    regions: list[conprel.Region]
+    provinces: list[conprel.Province]
+    councils: dict[str, conprel.Council]
+
+    def detailed(self, council: conprel.Council) -> bool:
+        return self.region_of[council.code[:2]] in DETAILED
+
+    @cached_property
+    def region_of(self) -> dict[str, str]:
+        return {p.code: p.region for p in self.provinces}
+
+
+def _read_places(table: Table) -> Places:
+    regions = conprel.read_regions(table("tb_CCAA"))
     provinces = conprel.read_provinces(table("tb_Provincias"))
-    if not provinces:
-        raise ValueError("no Andalusian provinces in the file")
-    return provinces, conprel.read_councils(table("tb_inventario"), (p.code for p in provinces))
+    if not regions or not provinces:
+        raise ValueError("no regions or provinces in the file")
+    councils = conprel.read_councils(table("tb_inventario"), (p.code for p in provinces))
+    return Places(regions, provinces, councils)
 
 
-def _store_places(provinces: list[conprel.Province], councils: Iterable[conprel.Council]) -> None:
-    for p in provinces:
-        Province.objects.update_or_create(code=p.code, defaults={"name": p.name})
+def region_slug(name: str) -> str:
+    """ "Castilla-La Mancha" -> "castilla-la-mancha"; "Cataluña" -> "cataluna"."""
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().lower()
+    return "-".join("".join(c if c.isalnum() else " " for c in plain).split())
+
+
+def _store_places(places: Places, councils: Iterable[conprel.Council]) -> None:
+    for r in places.regions:
+        Region.objects.update_or_create(
+            code=r.code, defaults={"name": r.name, "slug": region_slug(r.name)}
+        )
+    for p in places.provinces:
+        Province.objects.update_or_create(
+            code=p.code, defaults={"name": p.name, "region_id": p.region}
+        )
     Municipality.objects.bulk_create(
         [
             Municipality(
@@ -128,19 +176,21 @@ def _store_places(provinces: list[conprel.Province], councils: Iterable[conprel.
 
 def store_year(year: int, source_url: str, table: Table) -> int:
     """Read the tables through ``table`` and replace the year. Returns the number of councils."""
-    provinces, councils = _read_councils(table)
-    read = conprel.read_accounts(councils, table("tb_economica_cons"), table("tb_funcional_cons"))
+    places = _read_places(table)
+    read = conprel.read_accounts(
+        places.councils, table("tb_economica_cons"), table("tb_funcional_cons")
+    )
     if not read:
-        raise ValueError("no Andalusian council accounts in the file")
+        raise ValueError("no council accounts in the file")
     try:
-        treasury = conprel.read_treasury(councils, table("tb_remanente"))
+        treasury = conprel.read_treasury(places.councils, table("tb_remanente"))
     except RuntimeError as error:  # a file without the table: accounts without treasury
         log.warning("CONPREL %s: no treasury (%s)", year, error)
         treasury = {}
     nothing = conprel.Treasury(None, None)
 
     with transaction.atomic():
-        _store_places(provinces, (a.council for a in read))
+        _store_places(places, (a.council for a in read))
         accounts_year, _ = AccountsYear.objects.update_or_create(
             year=year, defaults={"source_url": source_url, "councils": len(read)}
         )
@@ -157,12 +207,23 @@ def store_year(year: int, source_url: str, table: Table) -> int:
                     income=_total(a, "I", planned=False),
                     treasury_surplus=treasury.get(a.council.source_id, nothing).surplus,
                     cash=treasury.get(a.council.source_id, nothing).cash,
+                    current_income=_executed(a, "I", CURRENT_INCOME),
+                    current_spending=_executed(a, "G", CURRENT_SPENDING),
+                    interest=_executed(a, "G", ("3",)),
+                    repaid=_executed(a, "G", ("9",)),
+                    borrowed=_executed(a, "I", ("9",)),
                 )
                 for a in read
-            ]
+            ],
+            batch_size=2000,
         )
         Amount.objects.bulk_create(
-            (amount for s, a in zip(stored, read, strict=True) for amount in _amounts(s, a)),
+            (
+                amount
+                for s, a in zip(stored, read, strict=True)
+                if places.detailed(a.council)
+                for amount in _amounts(s, a)
+            ),
             batch_size=5000,
         )
     return len(read)
@@ -189,13 +250,15 @@ def _budget_total(read: conprel.Budget, kind: str) -> Decimal:
 
 def store_budget_year(year: int, source_url: str, table: Table) -> int:
     """Like ``store_year``, for the initial budgets."""
-    provinces, councils = _read_councils(table)
-    read = conprel.read_budgets(councils, table("tb_economica_cons"), table("tb_funcional_cons"))
+    places = _read_places(table)
+    read = conprel.read_budgets(
+        places.councils, table("tb_economica_cons"), table("tb_funcional_cons")
+    )
     if not read:
-        raise ValueError("no Andalusian council budgets in the file")
+        raise ValueError("no council budgets in the file")
 
     with transaction.atomic():
-        _store_places(provinces, (b.council for b in read))
+        _store_places(places, (b.council for b in read))
         budget_year, _ = InitialBudgetYear.objects.update_or_create(
             year=year, defaults={"source_url": source_url, "councils": len(read)}
         )
@@ -210,10 +273,16 @@ def store_budget_year(year: int, source_url: str, table: Table) -> int:
                     income=_budget_total(b, "I"),
                 )
                 for b in read
-            ]
+            ],
+            batch_size=2000,
         )
         InitialAmount.objects.bulk_create(
-            (a for s, b in zip(stored, read, strict=True) for a in _initial_amounts(s, b)),
+            (
+                a
+                for s, b in zip(stored, read, strict=True)
+                if places.detailed(b.council)
+                for a in _initial_amounts(s, b)
+            ),
             batch_size=5000,
         )
     return len(read)

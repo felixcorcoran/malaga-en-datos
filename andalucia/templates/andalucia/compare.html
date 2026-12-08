@@ -1,11 +1,11 @@
 {% extends "base.html" %}
 {% load money compare %}
 {% block title %}Comparar ayuntamientos{% if chosen %}: {% for m in chosen %}{{ m.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %} · Málaga en datos{% endblock %}
-{% block description %}Compara lo que gastaron por habitante hasta cuatro ayuntamientos de Andalucía, área por área.{% endblock %}
+{% block description %}Compara lo que gastaron por habitante hasta cuatro ayuntamientos de España.{% endblock %}
 {% block content %}
-<p class="muted small"><a href="{% url 'councils' %}">Ayuntamientos de Andalucía</a> › Comparar</p>
+<p class="muted small"><a href="{% url 'councils' %}">Ayuntamientos</a> › Comparar</p>
 <h1>Comparar ayuntamientos</h1>
-<p class="lead">Elige hasta cuatro municipios andaluces y mira, área por área, cuánto gastó cada uno por habitante.</p>
+<p class="lead">Elige hasta cuatro municipios de España y mira cuánto gastó cada uno por habitante; los andaluces, también área por área.</p>
 <form class="filters" method="get">
   {% for m in chosen %}<label>Municipio <input name="m" value="{{ m.name }}" list="municipios"></label>{% endfor %}
   {% for _ in slots %}<label>Municipio <input name="m" list="municipios" placeholder="Ej.: Ronda"></label>{% endfor %}
@@ -30,7 +30,7 @@
     <tr><th scope="row">Por habitante</th>{% for a in comparison.accounts %}<td class="num"><strong>{{ a.spent_per_person|millions }}</strong></td>{% endfor %}</tr>
     <tr><th scope="row">De lo previsto</th>{% for a in comparison.accounts %}<td class="num">{{ a.execution|percent:0 }}</td>{% endfor %}</tr>
   </tbody>
-  <tbody>
+  {% if comparison.rows %}<tbody>
     <tr><th scope="rowgroup" colspan="{{ comparison.accounts|length|add:1 }}" class="group">Gasto por habitante, por áreas</th></tr>
     {% for row in comparison.rows %}
     <tr>
@@ -38,9 +38,9 @@
       {% for v in row.values %}<td class="num">{% if v is None %}<span class="muted">—</span>{% else %}{{ v|millions }}<span class="cell-bar" aria-hidden="true"><span style="width: {{ v|share_of:row.largest }}%"></span></span>{% endif %}</td>{% endfor %}
     </tr>
     {% endfor %}
-  </tbody>
+  </tbody>{% endif %}
 </table>
 </div>
-<p class="muted small">Gasto realizado (obligaciones reconocidas) por habitante, en euros de {{ comparison.year.year }}. La barra compara cada municipio con el que más gastó en esa área. Fuente: CONPREL, Ministerio de Hacienda.</p>
+<p class="muted small">Gasto realizado (obligaciones reconocidas) por habitante, en euros de {{ comparison.year.year }}. La barra compara cada municipio con el que más gastó en esa área; el desglose por áreas solo está para los ayuntamientos andaluces. Fuente: CONPREL, Ministerio de Hacienda.</p>
 {% endif %}
 {% endblock %}

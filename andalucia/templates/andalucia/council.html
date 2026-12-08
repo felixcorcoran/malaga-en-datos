@@ -5,18 +5,19 @@
 {% block description %}En qué gastó el Ayuntamiento de {{ municipality.name }} ({{ municipality.province.name }}) en {{ year.year }}, por habitante, comparado con municipios de su tamaño.{% endblock %}
 {% block content %}
 {% with a=detail.accounts %}
-<p class="muted small"><a href="{% url 'councils' %}?anio={{ year.year }}">Ayuntamientos de Andalucía</a> › {{ municipality.province.name }}</p>
+<p class="muted small"><a href="{% url 'councils' %}?anio={{ year.year }}">Ayuntamientos</a> › <a href="{% url 'councils' %}?anio={{ year.year }}&amp;ccaa={{ municipality.province.region.slug }}">{{ municipality.province.region.name }}</a> › <a href="{% url 'councils' %}?anio={{ year.year }}&amp;ccaa={{ municipality.province.region.slug }}&amp;provincia={{ municipality.province.code }}">{{ municipality.province.name }}</a></p>
 <h1>{{ municipality.name }}</h1>
 <nav class="chips" aria-label="Año">
   {% for y in years %}<a href="?anio={{ y.year }}"{% if y.year == year.year %} aria-current="page"{% endif %}>{{ y.year }}</a>{% endfor %}
 </nav>
-<p class="lead">En {{ year.year }} el ayuntamiento gastó <strong>{{ a.spent|millions }}</strong>, <strong>{{ detail.per_person|millions }} por habitante</strong> ({{ a.population|thousands }} habitantes). Lo típico en Andalucía para municipios {{ detail.band.name }} fue {{ detail.typical_per_person|millions }} por habitante.</p>
+<p class="lead">En {{ year.year }} el ayuntamiento gastó <strong>{{ a.spent|millions }}</strong>, <strong>{{ detail.per_person|millions }} por habitante</strong> ({{ a.population|thousands }} habitantes). Lo típico en {{ detail.region.name }} para municipios {{ detail.band.name }} fue {{ detail.typical_per_person|millions }} por habitante.</p>
 <p><a href="{% url 'compare' %}?m={{ municipality.code }}">Compararlo con otros municipios →</a></p>
 <p>Tenía previsto gastar {{ a.planned_spending|millions }} y llegó al <strong>{{ a.execution|percent:0 }}</strong>{% if detail.typical_execution is not None %} (lo típico en su tamaño: {{ detail.typical_execution|percent:0 }}){% endif %}. Ingresó {{ a.income|millions }}.</p>
 
+{% if detail.policies %}
 <section>
   <h2>En qué gastó, por habitante</h2>
-  <p class="muted small">La barra es {{ municipality.name }}; la marca vertical, la mediana de los {{ detail.peers }} municipios andaluces {{ detail.band.name }}.</p>
+  <p class="muted small">La barra es {{ municipality.name }}; la marca vertical, la mediana de los {{ detail.peers }} municipios de {{ detail.region.name }} {{ detail.band.name }}.</p>
   {% include "andalucia/_compare.html" with lines=detail.policies %}
 </section>
 
@@ -30,6 +31,7 @@
     {% include "andalucia/_compare.html" with lines=detail.income %}
   </section>
 </div>
+{% endif %}
 
 {% if finances %}{% with f=finances %}
 <section id="salud">
@@ -81,6 +83,7 @@
 <section id="presupuesto">
   <h2>Lo que aprobó para {{ b.year_id }}</h2>
   <p>Al empezar {{ b.year_id }} el ayuntamiento aprobó gastar <strong>{{ b.spending|millions }}</strong>, {{ b.spending_per_person|millions }} por habitante{% if plan.previous %}: {% if plan.change >= 0.05 %}un {{ plan.change|percent }} más{% elif plan.change <= -0.05 %}un {{ plan.change_size|percent }} menos{% else %}lo mismo{% endif %} que al empezar {{ plan.previous.year_id }}{% endif %}.</p>
+  {% if plan.policies %}
   <ul class="bars" role="list">
     {% for line in plan.policies|slice:":12" %}
     <li>
@@ -91,6 +94,7 @@
     {% endfor %}
   </ul>
   <p class="muted small">Por habitante, de mayor a menor{% if plan.previous %}; junto al importe, el cambio respecto a lo aprobado para {{ plan.previous.year_id }}{% endif %}{% if plan.policies|length > 12 %}; las 12 políticas de gasto más grandes de {{ plan.policies|length }}{% endif %}. Es lo previsto, no lo gastado: durante el año se modifica y luego no todo se gasta.</p>
+  {% endif %}
 </section>
 {% endwith %}{% endif %}
 
@@ -115,7 +119,8 @@
   <h2>Cómo leerlo</h2>
   <ul>
     <li>Es lo gastado de verdad (obligaciones reconocidas), del ayuntamiento y sus organismos autónomos, según las cuentas que envió al Ministerio de Hacienda.</li>
-    <li>Lo «típico» es la mediana: la mitad de los municipios de su tamaño gastó más y la otra mitad menos.</li>
+    <li>Lo «típico» es la mediana: la mitad de los municipios de su tamaño en {{ municipality.province.region.name }} gastó más y la otra mitad menos. Se compara dentro de cada comunidad porque no todas reparten igual lo que paga el ayuntamiento.</li>
+    {% if not detail.policies %}<li>El desglose de en qué gasta cada ayuntamiento (por políticas y por capítulos) solo se guarda para los andaluces: el de toda España no cabe en la base de datos gratuita de esta web. Está en <a href="https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL">CONPREL</a>.</li>{% endif %}
     <li>Fuente: <a href="https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL">CONPREL, Ministerio de Hacienda</a>. Código INE {{ municipality.code }}.</li>
   </ul>
 </section>

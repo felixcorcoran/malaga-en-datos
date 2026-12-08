@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Descargar los datos · Málaga en datos{% endblock %}
-{% block description %}La historia de los aparcamientos y autobuses de Málaga y las cuentas de los ayuntamientos andaluces, en CSV.{% endblock %}
+{% block description %}La historia de los aparcamientos y autobuses de Málaga y las cuentas de los ayuntamientos de toda España, en CSV.{% endblock %}
 {% block content %}
 <h1>Descargar los datos</h1>
 <p class="lead">El Ayuntamiento solo publica cómo está la ciudad ahora mismo. Aquí está todo lo que se ha guardado desde que empezó la recogida, en CSV, para que lo uses como quieras.</p>
@@ -29,9 +29,9 @@
 </section>
 
 <section>
-  <h2>Cuentas de los ayuntamientos andaluces</h2>
+  <h2>Cuentas de los ayuntamientos</h2>
   {% if accounts_years %}
-  <p class="muted small">Un ayuntamiento por fila: población, gasto e ingreso previstos y realizados, y lo gastado en cada política de gasto (columnas <code>politica_01</code> a <code>politica_94</code>), en euros.</p>
+  <p class="muted small">Un ayuntamiento de toda España por fila: comunidad, población, gasto e ingreso previstos y realizados, remanente, caja, ingresos y gastos corrientes, intereses y préstamos, en euros. Para los andaluces, también lo gastado en cada política de gasto (columnas <code>politica_01</code> a <code>politica_94</code>); en el resto van vacías.</p>
   <nav class="chips" aria-label="Años de cuentas">{% for y in accounts_years %}<a href="{% url 'accounts_csv' y.year %}" download>{{ y.year }}</a>{% endfor %}</nav>
   {% else %}<p class="muted">Todavía no se han cargado.</p>{% endif %}
 </section>

@@ -28,7 +28,7 @@
         <a href="{{ buses_url }}"{% if request.path|slice:":11" == buses_url %} aria-current="page"{% endif %}>Autobuses</a>
         <a href="{{ near_url }}"{% if request.path == near_url %} aria-current="page"{% endif %}>Cerca de ti</a>
         <a href="{{ budget_url }}"{% if request.path == budget_url %} aria-current="page"{% endif %}>Presupuestos</a>
-        <a href="{{ councils_url }}"{% if request.path|slice:":11" == councils_url %} aria-current="page"{% endif %}>Andalucía</a>
+        <a href="{{ councils_url }}"{% if request.path|slice:":12" == councils_url %} aria-current="page"{% endif %}>Ayuntamientos</a>
         <a href="{{ transport_url }}"{% if request.path|slice:":12" == transport_url %} aria-current="page"{% endif %}>Bus metropolitano</a>
         <a href="{{ about_url }}"{% if request.path == about_url %} aria-current="page"{% endif %}>Acerca de</a>
       </nav>

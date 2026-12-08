@@ -90,7 +90,7 @@ def buses_csv(request: HttpRequest, month: str) -> StreamingHttpResponse:
 def accounts_csv(request: HttpRequest, year: int) -> StreamingHttpResponse:
     chosen = get_object_or_404(AccountsYear, year=year)
     rows = exports.accounts_rows(chosen)
-    return _csv(rows, f"cuentas-ayuntamientos-andalucia-{year}.csv", year < date.today().year - 1)
+    return _csv(rows, f"cuentas-ayuntamientos-{year}.csv", year < date.today().year - 1)
 
 
 # Share images change at most daily: let browsers and platforms keep them a day.
@@ -108,13 +108,15 @@ def site_card(request: HttpRequest) -> HttpResponse:
         cards.Card(
             kicker="Datos abiertos, guardados y explicados",
             title="Aparcamientos, autobuses y cuentas",
-            note="Málaga y los 785 ayuntamientos de Andalucía",
+            note="Málaga y los ayuntamientos de toda España",
         )
     )
 
 
 def council_card(request: HttpRequest, code: str) -> HttpResponse:
-    municipality = get_object_or_404(Municipality.objects.select_related("province"), code=code)
+    municipality = get_object_or_404(
+        Municipality.objects.select_related("province__region"), code=code
+    )
     year = (
         AccountsYear.objects.filter(accounts__municipality=municipality, accounts__population__gt=0)
         .order_by("-year")

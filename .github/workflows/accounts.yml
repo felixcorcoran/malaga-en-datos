@@ -1,7 +1,7 @@
-name: Andalusian accounts
+name: Council accounts
 
-# Once a month, import the settled accounts and the initial budgets of
-# Andalusian councils from the Ministry of Finance (CONPREL). Recent years fill
+# Once a month, import the settled accounts and the initial budgets of every
+# town council in Spain from the Ministry of Finance (CONPREL). Recent years fill
 # in as councils report late, so the two most recent years of each are
 # imported again each time. To load every year from 2014 the first time, run
 # it by hand with years set to "all" (about an hour and a half: each year is a

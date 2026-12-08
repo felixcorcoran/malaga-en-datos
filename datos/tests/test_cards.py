@@ -32,14 +32,14 @@ def test_long_titles_shrink_and_then_are_cut() -> None:
 @pytest.mark.django_db
 def test_card_pages_and_the_meta_tag(client: Client) -> None:
     store_year(2024, "https://x/2024", table)
-    response = client.get("/compartir/andalucia/29067.png")
+    response = client.get("/compartir/municipios/29067.png")
     assert response["Content-Type"] == "image/png"
     assert "max-age=86400" in response["Cache-Control"]
-    assert client.get("/compartir/andalucia/99999.png").status_code == 404
+    assert client.get("/compartir/municipios/99999.png").status_code == 404
     assert client.get("/compartir/web.png").status_code == 200
 
-    page = client.get("/andalucia/29067/").content.decode()
-    assert 'content="http://testserver/compartir/andalucia/29067.png"' in page
+    page = client.get("/municipios/29067/").content.decode()
+    assert 'content="http://testserver/compartir/municipios/29067.png"' in page
     assert "summary_large_image" in page
     assert "/compartir/web.png" in client.get("/").content.decode()
 

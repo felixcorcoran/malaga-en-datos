@@ -48,8 +48,10 @@ def test_reads_chapters_and_policies_of_the_budget() -> None:
 
 @pytest.mark.django_db
 def test_stores_a_year_and_replaces_it() -> None:
-    assert store_budget_year(2026, "https://x/2026", table) == 2
-    assert store_budget_year(2026, "https://x/2026", table) == 2
+    assert store_budget_year(2026, "https://x/2026", table) == 3
+    assert store_budget_year(2026, "https://x/2026", table) == 3
+    vinebre = InitialBudget.objects.get(year=2026, municipality="43177")
+    assert vinebre.spending > 0 and not vinebre.amounts.exists()  # totals only outside Andalucía
     malaga = InitialBudget.objects.get(year=2026, municipality="29067")
     assert malaga.spending == malaga.income == Decimal("957512043.67")
     assert malaga.population == 599063
@@ -66,7 +68,7 @@ def test_planned_and_spent_and_the_page(client: Client) -> None:
     assert plan.policies[0].amount >= plan.policies[-1].amount
     # 2026 has no settled accounts yet: nothing to set against each other.
     assert queries.planned_and_spent(malaga) == []
-    page = client.get("/andalucia/29067/").content.decode()
+    page = client.get("/municipios/29067/").content.decode()
     assert "Lo que aprobó para 2026" in page and "957,5 M€" in page
     assert "Lo previsto y lo gastado" not in page
 

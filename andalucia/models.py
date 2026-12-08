@@ -3,9 +3,24 @@ from decimal import Decimal
 from django.db import models
 
 
+class Region(models.Model):
+    """An autonomous community (or city), with CONPREL's code: "01" is Andalucía."""
+
+    code = models.CharField(max_length=2, primary_key=True)
+    name = models.CharField(max_length=40)
+    slug = models.SlugField(max_length=40, unique=True)
+
+    class Meta:
+        ordering = ["name"]
+
+    def __str__(self) -> str:
+        return self.name
+
+
 class Province(models.Model):
     code = models.CharField(max_length=2, primary_key=True)
     name = models.CharField(max_length=40)
+    region = models.ForeignKey(Region, on_delete=models.PROTECT, related_name="provinces")
 
     class Meta:
         ordering = ["name"]
@@ -65,6 +80,23 @@ class Accounts(models.Model):
     )
     cash = models.DecimalField(
         max_digits=15, decimal_places=2, null=True, help_text="Cash at year end, council only."
+    )
+    # Committed or earned, from the chapters: kept here because the breakdown
+    # (Amount) is only stored for some regions, and every council has these.
+    current_income = models.DecimalField(
+        max_digits=15, decimal_places=2, default=0, help_text="Income chapters 1 to 5."
+    )
+    current_spending = models.DecimalField(
+        max_digits=15, decimal_places=2, default=0, help_text="Spending chapters 1 to 4."
+    )
+    interest = models.DecimalField(
+        max_digits=15, decimal_places=2, default=0, help_text="Spending chapter 3."
+    )
+    repaid = models.DecimalField(
+        max_digits=15, decimal_places=2, default=0, help_text="Loans paid back: spending chapter 9."
+    )
+    borrowed = models.DecimalField(
+        max_digits=15, decimal_places=2, default=0, help_text="New loans: income chapter 9."
     )
 
     class Meta:

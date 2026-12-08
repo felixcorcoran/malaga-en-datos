@@ -1,32 +1,32 @@
 {% extends "base.html" %}
 {% load money compare %}
-{% block title %}Cuentas de los ayuntamientos de Andalucía{% if year %} en {{ year.year }}{% endif %} · Málaga en datos{% endblock %}
-{% block description %}Cuánto gasta cada ayuntamiento andaluz por habitante y cuánto de lo previsto llega a gastar, con datos del Ministerio de Hacienda.{% endblock %}
+{% block title %}Cuentas de los ayuntamientos de {% if region %}{{ region.name }}{% else %}España{% endif %}{% if year %} en {{ year.year }}{% endif %} · Málaga en datos{% endblock %}
+{% block description %}Cuánto gasta cada ayuntamiento de España por habitante y cuánto de lo previsto llega a gastar, con datos del Ministerio de Hacienda.{% endblock %}
 {% block content %}
-<h1>Ayuntamientos de Andalucía</h1>
+<h1>Ayuntamientos de {% if region %}{{ region.name }}{% else %}España{% endif %}</h1>
 {% if not years %}
 <p class="muted">Todavía no se han cargado las cuentas de los ayuntamientos.</p>
 {% else %}
-<p class="lead">Lo que de verdad gastó cada ayuntamiento en {{ year.year }}, por habitante, y qué parte de su presupuesto llegó a gastar. {{ year.councils }} ayuntamientos andaluces han enviado sus cuentas de ese año al Ministerio de Hacienda.</p>
+<p class="lead">Lo que de verdad gastó cada ayuntamiento en {{ year.year }}, por habitante, y qué parte de su presupuesto llegó a gastar. {{ year.councils|thousands }} ayuntamientos de toda España han enviado sus cuentas de ese año al Ministerio de Hacienda.</p>
 <nav class="chips" aria-label="Año">
-  {% for y in years %}<a href="?anio={{ y.year }}"{% if y.year == year.year %} aria-current="page"{% endif %}>{{ y.year }}</a>{% endfor %}
+  {% for y in years %}<a href="?anio={{ y.year }}{% if region %}&amp;ccaa={{ region.slug }}{% endif %}"{% if y.year == year.year %} aria-current="page"{% endif %}>{{ y.year }}</a>{% endfor %}
 </nav>
 
 <p><a href="{% url 'compare' %}">Compara hasta cuatro municipios →</a> · <a href="{% url 'accounts_csv' year.year %}" download>Descarga {{ year.year }} en CSV</a></p>
 
 <section>
-  <h2>Por provincias</h2>
+  <h2>{% if region %}Por provincias{% else %}Por comunidades{% endif %}</h2>
   <div class="table-scroll">
   <table class="data">
-    <thead><tr><th scope="col">Provincia</th><th scope="col" class="num">Ayuntamientos</th><th scope="col" class="num">Gasto por habitante</th><th scope="col" class="num">Mediana de sus municipios</th></tr></thead>
+    <thead><tr><th scope="col">{% if region %}Provincia{% else %}Comunidad{% endif %}</th><th scope="col" class="num">Ayuntamientos</th><th scope="col" class="num">Gasto por habitante</th><th scope="col" class="num">Mediana de sus municipios</th></tr></thead>
     <tbody>
       {% for p in summaries %}
-      <tr><th scope="row"><a href="?anio={{ year.year }}&amp;provincia={{ p.code }}">{{ p.name }}</a></th><td class="num">{{ p.councils }}</td><td class="num">{{ p.per_person|millions }}</td><td class="num">{{ p.typical_per_person|millions }}</td></tr>
+      <tr><th scope="row"><a href="?anio={{ year.year }}{% if region %}&amp;ccaa={{ region.slug }}&amp;provincia={{ p.key }}{% else %}&amp;ccaa={{ p.key }}{% endif %}">{{ p.name }}</a></th><td class="num">{{ p.councils|thousands }}</td><td class="num">{{ p.per_person|millions }}</td><td class="num">{{ p.typical_per_person|millions }}</td></tr>
       {% endfor %}
     </tbody>
   </table>
   </div>
-  <p class="muted small">El gasto por habitante de la provincia suma todos sus ayuntamientos; la mediana es la del municipio típico, sin que pesen más las ciudades grandes.</p>
+  <p class="muted small">El gasto por habitante de cada {% if region %}provincia{% else %}comunidad{% endif %} suma todos sus ayuntamientos; la mediana es la del municipio típico, sin que pesen más las ciudades grandes.</p>
 </section>
 
 <section>
@@ -34,6 +34,12 @@
   <form class="filters" method="get">
     <input type="hidden" name="anio" value="{{ year.year }}">
     <label>Nombre <input type="search" name="q" value="{{ query }}" placeholder="Ej.: Ronda"></label>
+    <label>Comunidad
+      <select name="ccaa">
+        <option value="">Toda España</option>
+        {% for r in regions %}<option value="{{ r.slug }}"{% if r == region %} selected{% endif %}>{{ r.name }}</option>{% endfor %}
+      </select>
+    </label>
     <label>Provincia
       <select name="provincia">
         <option value="">Todas</option>
@@ -75,7 +81,7 @@
     </tbody>
   </table>
   </div>
-  {% if filtered %}<p class="muted small">{{ total }} municipio{{ total|pluralize }}.</p>{% else %}<p class="muted small">Los {{ rows|length }} primeros de {{ total }}. Elige una provincia, un tamaño o busca un nombre para ver el resto.</p>{% endif %}
+  {% if filtered %}<p class="muted small">{{ total }} municipio{{ total|pluralize }}.</p>{% else %}<p class="muted small">Los {{ rows|length }} primeros de {{ total }}. Elige una comunidad, una provincia, un tamaño o busca un nombre para ver el resto.</p>{% endif %}
   {% else %}
   <p class="muted">Ningún municipio coincide con esa búsqueda.</p>
   {% endif %}
@@ -87,6 +93,8 @@
     <li><strong>Gastado</strong> son las obligaciones reconocidas: lo que el ayuntamiento se comprometió a pagar ese año porque el servicio u obra ya se hizo. <strong>De lo previsto</strong> compara eso con el presupuesto definitivo, que incluye las modificaciones del año.</li>
     <li>Cuenta el ayuntamiento junto con sus organismos autónomos, sin las transferencias entre ellos. No incluye las empresas municipales.</li>
     <li>Los pueblos muy pequeños suelen salir con más gasto por habitante: tienen gastos fijos y a menudo reciben obras pagadas por la Diputación o la Junta. Compara cada municipio con otros de su tamaño.</li>
+    <li>Las comunidades reparten de forma distinta las competencias: en el País Vasco y Navarra, por ejemplo, las diputaciones forales y la propia comunidad pagan cosas que en otras paga el ayuntamiento. Por eso cada municipio se compara con los de su tamaño en su misma comunidad.</li>
+    <li>De todos los ayuntamientos se guardan los totales, la salud financiera y lo aprobado al empezar el año; el desglose por políticas y capítulos, solo de los andaluces.</li>
     <li>Los años recientes se completan poco a poco: no todos los ayuntamientos envían sus cuentas a tiempo.</li>
     <li>Fuente: <a href="https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL">CONPREL, Ministerio de Hacienda</a> (liquidaciones de presupuestos de las entidades locales). Población: padrón que figura en el mismo fichero.</li>
   </ul>
