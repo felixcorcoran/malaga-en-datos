@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from django.db.models import Count, Max, Min, Q
 from django.utils import timezone
 
-from andalucia.models import AccountsYear
+from andalucia.models import AccountsYear, InitialBudgetYear
 from cerca.models import Place
 from gasto.models import BudgetYear
 from movilidad.models import (
@@ -96,6 +96,7 @@ def imports() -> list[Imported]:
     places = Place.objects.aggregate(n=Count("id"), when=Max("updated_at"))
     budgets = BudgetYear.objects.aggregate(n=Count("year"), when=Max("imported_at"))
     accounts = AccountsYear.objects.aggregate(n=Count("year"), when=Max("imported_at"))
+    initial = InitialBudgetYear.objects.aggregate(n=Count("year"), when=Max("imported_at"))
     feed = FeedImport.objects.order_by("-imported_at").first()
     scores = ForecastScore.objects.aggregate(n=Count("car_park"), when=Max("checked_at"))
     return [
@@ -103,6 +104,11 @@ def imports() -> list[Imported]:
         Imported("Presupuestos de Málaga", budgets["when"], f"{budgets['n']} años"),
         Imported(
             "Cuentas de los ayuntamientos andaluces", accounts["when"], f"{accounts['n']} años"
+        ),
+        Imported(
+            "Presupuestos iniciales de los ayuntamientos andaluces",
+            initial["when"],
+            f"{initial['n']} años",
         ),
         Imported(
             "Bus metropolitano",

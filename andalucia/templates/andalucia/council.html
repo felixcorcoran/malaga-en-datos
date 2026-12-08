@@ -50,6 +50,40 @@
 </section>
 {% endif %}
 
+{% if plan %}{% with b=plan.budget %}
+<section id="presupuesto">
+  <h2>Lo que aprobó para {{ b.year_id }}</h2>
+  <p>Al empezar {{ b.year_id }} el ayuntamiento aprobó gastar <strong>{{ b.spending|millions }}</strong>, {{ b.spending_per_person|millions }} por habitante{% if plan.previous %}: {% if plan.change >= 0.05 %}un {{ plan.change|percent }} más{% elif plan.change <= -0.05 %}un {{ plan.change_size|percent }} menos{% else %}lo mismo{% endif %} que al empezar {{ plan.previous.year_id }}{% endif %}.</p>
+  <ul class="bars" role="list">
+    {% for line in plan.policies|slice:":12" %}
+    <li>
+      <div class="bar-label"><span class="name">{{ line.name }}</span><span class="muted">{{ line.amount|millions }}{% if plan.previous %} · <span title="Respecto al presupuesto inicial de {{ plan.previous.year_id }}">{{ line.change|change }}</span>{% endif %}</span></div>
+      <div class="bar-figures"><span class="amount">{{ line.per_person|millions }}</span></div>
+      <div class="bar" aria-hidden="true"><span style="width: {{ line.per_person|share_of:plan.largest }}%"></span></div>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="muted small">Por habitante, de mayor a menor{% if plan.previous %}; junto al importe, el cambio respecto a lo aprobado para {{ plan.previous.year_id }}{% endif %}{% if plan.policies|length > 12 %}; las 12 políticas de gasto más grandes de {{ plan.policies|length }}{% endif %}. Es lo previsto, no lo gastado: durante el año se modifica y luego no todo se gasta.</p>
+</section>
+{% endwith %}{% endif %}
+
+{% if planned_and_spent %}
+<section id="previsto-y-gastado">
+  <h2>Lo previsto y lo gastado</h2>
+  <div class="table-scroll">
+    <table class="data">
+      <thead><tr><th scope="col">Año</th><th scope="col" class="num">Aprobado</th><th scope="col" class="num hide-narrow">Modificado</th><th scope="col" class="num">Gastado</th><th scope="col" class="num" title="Gastado sobre lo aprobado al empezar">% gastado</th></tr></thead>
+      <tbody>
+        {% for row in planned_and_spent %}
+        <tr><th scope="row">{{ row.year }}</th><td class="num">{{ row.initial|millions }}</td><td class="num hide-narrow">{{ row.final|millions }}</td><td class="num">{{ row.spent|millions }}</td><td class="num">{{ row.spent_of_initial|percent:0 }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small">«Aprobado» es el presupuesto inicial; «modificado», el que quedó tras los cambios del año. El presupuesto se aprueba antes de empezar el año y se modifica durante él (créditos extraordinarios, remanentes que se incorporan…). Por eso puede gastarse más de lo aprobado al principio.</p>
+</section>
+{% endif %}
+
 <section class="prose">
   <h2>Cómo leerlo</h2>
   <ul>

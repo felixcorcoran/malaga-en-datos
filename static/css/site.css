@@ -186,3 +186,4 @@ a.card:hover { border-color: var(--accent); }
 .score-compare div:first-child { border-color: var(--accent); }
 .score-compare dt { font-size: 0.8rem; color: var(--muted); }
 .score-compare dd { margin: 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .hide-narrow { display: none; } }

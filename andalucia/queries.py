@@ -12,7 +12,7 @@ from django.db.models import DecimalField, ExpressionWrapper, F, QuerySet
 from gasto.classification import INCOME_CHAPTERS, POLICIES, SPENDING_CHAPTERS
 
 from .importer import sort_name
-from .models import Accounts, AccountsYear, Amount, Municipality
+from .models import Accounts, AccountsYear, Amount, InitialAmount, InitialBudget, Municipality
 
 
 @dataclass(frozen=True)
@@ -316,3 +316,101 @@ def common_years(municipalities: list[Municipality]) -> list[AccountsYear]:
         .distinct()
         .order_by("-year")
     )
+
+
+@dataclass(frozen=True)
+class PlanLine:
+    name: str
+    amount: Decimal
+    per_person: Decimal
+    change: float | None  # against the previous year's initial budget, in %
+
+
+@dataclass(frozen=True)
+class Plan:
+    """The newest initial budget of a council."""
+
+    budget: InitialBudget
+    previous: InitialBudget | None
+    policies: list[PlanLine]
+    chapters: list[PlanLine]
+
+    @property
+    def change(self) -> float | None:
+        return _change(self.budget.spending, self.previous.spending if self.previous else None)
+
+    @property
+    def change_size(self) -> float | None:
+        return abs(self.change) if self.change is not None else None
+
+    @property
+    def largest(self) -> Decimal:
+        return max((line.per_person for line in self.policies), default=Decimal(1))
+
+
+def _change(now: Decimal, before: Decimal | None) -> float | None:
+    return float((now - before) / before * 100) if before else None
+
+
+def _plan_lines(
+    budget: InitialBudget, previous: InitialBudget | None, group: str, names: dict[str, str]
+) -> list[PlanLine]:
+    def amounts(b: InitialBudget | None) -> dict[str, Decimal]:
+        if b is None:
+            return {}
+        rows = InitialAmount.objects.filter(budget=b, kind=Amount.Kind.SPENDING, group=group)
+        return dict(rows.values_list("code", "amount"))
+
+    now, before = amounts(budget), amounts(previous)
+    lines = [
+        PlanLine(
+            names.get(code, code),
+            amount,
+            amount / budget.population,
+            _change(amount, before.get(code)),
+        )
+        for code, amount in now.items()
+        if amount > 0
+    ]
+    return sorted(lines, key=lambda line: line.amount, reverse=True)
+
+
+def plan(municipality: Municipality) -> Plan | None:
+    budgets = InitialBudget.objects.filter(municipality=municipality, population__gt=0)
+    budget = budgets.order_by("-year_id").first()
+    if budget is None:
+        return None
+    previous = budgets.filter(year=budget.year_id - 1).first()
+    return Plan(
+        budget,
+        previous,
+        _plan_lines(budget, previous, Amount.Group.POLICY, POLICIES),
+        _plan_lines(budget, previous, Amount.Group.CHAPTER, SPENDING_CHAPTERS),
+    )
+
+
+@dataclass(frozen=True)
+class PlannedAndSpent:
+    year: int
+    initial: Decimal  # approved at the start of the year
+    final: Decimal  # after the changes during the year
+    spent: Decimal
+
+    @property
+    def spent_of_initial(self) -> float:
+        return float(self.spent / self.initial * 100) if self.initial else 0.0
+
+
+def planned_and_spent(municipality: Municipality) -> list[PlannedAndSpent]:
+    """Each year with both an initial budget and settled accounts, newest first."""
+    initial = dict(
+        InitialBudget.objects.filter(municipality=municipality).values_list("year", "spending")
+    )
+    # By the key itself: "-year" would follow AccountsYear's own ordering, reversed.
+    accounts = Accounts.objects.filter(municipality=municipality, year__in=initial).order_by(
+        "-year_id"
+    )
+    return [
+        PlannedAndSpent(a.year_id, initial[a.year_id], a.planned_spending, a.spent)
+        for a in accounts
+    ]

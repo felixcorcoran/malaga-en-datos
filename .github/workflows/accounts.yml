@@ -1,10 +1,11 @@
 name: Andalusian accounts
 
-# Once a month, import the settled budgets of Andalusian councils from the
-# Ministry of Finance (CONPREL). Recent years fill in as councils report late,
-# so the two most recent years are imported again each time. To load every
-# year from 2014 the first time, run it by hand with years set to "all"
-# (about an hour: each year is a ~55 MB download read with mdb-export).
+# Once a month, import the settled accounts and the initial budgets of
+# Andalusian councils from the Ministry of Finance (CONPREL). Recent years fill
+# in as councils report late, so the two most recent years of each are
+# imported again each time. To load every year from 2014 the first time, run
+# it by hand with years set to "all" (about an hour and a half: each year is a
+# 30-55 MB download read with mdb-export).
 on:
   schedule:
     - cron: "41 3 9 * *"
@@ -25,7 +26,7 @@ concurrency:
 jobs:
   import:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 240
     if: ${{ vars.COLLECT_ENABLED == 'true' }}
     env:
       DATABASE_URL: ${{ secrets.DATABASE_URL }}

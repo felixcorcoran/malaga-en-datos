@@ -14,7 +14,7 @@ El portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publica có
 - **Cerca de ti:** paradas de autobús con sus líneas, desfibriladores, aparcamientos de bici, paradas de taxi y wifi municipal a menos de 800 m de tu ubicación, de un barrio o de cualquier punto del mapa.
 
 - **Presupuestos:** en qué prevé gastar el Ayuntamiento cada año desde 2011, por áreas y tipo de gasto, de dónde sale el dinero y cómo cambia de un año a otro.
-- **Andalucía:** lo que de verdad gastó cada ayuntamiento andaluz desde 2014, por habitante y por áreas, qué parte de lo previsto llegó a gastar y cómo queda frente a los municipios de su tamaño. Datos del Ministerio de Hacienda (CONPREL).
+- **Andalucía:** lo que de verdad gastó cada ayuntamiento andaluz desde 2014, por habitante y por áreas, qué parte de lo previsto llegó a gastar y cómo queda frente a los municipios de su tamaño. También lo que cada uno aprobó gastar al empezar el año, ya con el presupuesto de 2026, frente a lo que acabó gastando. Datos del Ministerio de Hacienda (CONPREL).
 - **Comparar ayuntamientos:** hasta cuatro municipios andaluces lado a lado, área por área, por habitante.
 - **Datos descargables y estado:** toda la historia guardada en CSV (`/datos/`) y una página que dice si cada fuente está al día (`/estado/`). Los importes se pueden ver descontando la inflación (IPC del INE).
 - **Bus metropolitano:** las líneas y paradas de los nueve consorcios de transporte metropolitano de Andalucía, con su recorrido, cuántos viajes hacen un día laborable y qué sale en la próxima hora de cada parada.
@@ -62,7 +62,7 @@ uv run python manage.py check_forecasts    # cuánto acierta la previsión de pl
 uv run python manage.py import_budgets     # presupuestos desde 2011 (una vez a la semana)
 uv run python manage.py import_prices      # IPC del INE, para ver importes sin inflación (una vez a la semana)
 uv run python manage.py import_transport   # líneas y paradas de los consorcios de transporte (una vez a la semana)
-uv run python manage.py import_accounts    # cuentas de los ayuntamientos andaluces, últimos dos años (necesita mdbtools; --all para todos desde 2014)
+uv run python manage.py import_accounts    # cuentas y presupuestos iniciales de los ayuntamientos andaluces, últimos dos años (necesita mdbtools; --all para todos desde 2014)
 ```
 
 `collect` termina con error si alguna fuente falla, para que un trabajo programado se vea en rojo.

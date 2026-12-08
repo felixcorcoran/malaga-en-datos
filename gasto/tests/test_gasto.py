@@ -123,7 +123,7 @@ def test_the_year_counts_only_the_ayuntamiento_and_compares_with_the_last() -> N
 def test_money_reads_like_spanish() -> None:
     assert millions(Decimal("852516378.12")) == "852,5 M€"
     assert millions(Decimal("72279")) == "72.279 €"
-    assert change(-28.06) == "\u221228,1 %"
+    assert change(-28.06) == "\u221228,1\u00a0%"
     assert change(None) == "nuevo"
 
 

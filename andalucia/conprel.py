@@ -1,4 +1,4 @@
-"""Settled budgets (liquidaciones) of every local council, from CONPREL.
+"""Settled accounts (liquidaciones) and initial budgets of every local council, from CONPREL.
 
 The Ministry of Finance (Secretaría General de Financiación Autonómica y Local)
 publishes one Microsoft Access database per year with the budget and the
@@ -17,6 +17,10 @@ The tables used here, as the methodology describes them:
   (obligaciones reconocidas) or earned (derechos reconocidos).
 - tb_funcional_cons: committed spending by programme (``cdfgr``) and chapter
   (``cdcta``). The first two digits of a programme are its policy.
+
+The initial budgets (presupuestos) come in a database of their own, with the
+same tables but a single amount column, ``importe``: what the council approved
+at the start of the year.
 
 Codes come at every level (chapter "1", article "12", ...), so totals are read
 from one level only, never summed across levels. Parsing is pure: it takes
@@ -38,14 +42,16 @@ ANDALUCIA = "01"
 TOWN_COUNCIL = "AA"
 # From 2014 every council, however small, reports at full detail.
 FIRST_YEAR = 2014
+SETTLED = "Liquidaciones"
+INITIAL = "Presupuestos"
 
 Row = dict[str, str]
 
 
-def file_url(year: int) -> str:
+def file_url(year: int, data: str = SETTLED) -> str:
     return (
         f"{BASE}/Consulta/DescargaFichero"
-        f"?CCAA=&TipoDato=Liquidaciones&Ejercicio={year}&TipoPublicacion=Access"
+        f"?CCAA=&TipoDato={data}&Ejercicio={year}&TipoPublicacion=Access"
     )
 
 
@@ -53,10 +59,10 @@ def exists_url() -> str:
     return f"{BASE}/Consulta/ExisteFichero"
 
 
-def exists_form(year: int) -> dict[str, str]:
+def exists_form(year: int, data: str = SETTLED) -> dict[str, str]:
     return {
         "CCAA": "",
-        "TipoDato": "Liquidaciones",
+        "TipoDato": data,
         "Ejercicio": str(year),
         "TipoPublicacion": "Access",
     }
@@ -88,6 +94,17 @@ class Accounts:
     # (kind, chapter) -> Figure; kind "G" spending, "I" income
     chapters: dict[tuple[str, str], Figure] = field(default_factory=dict)
     # policy (two digits) -> committed spending
+    policies: dict[str, Decimal] = field(default_factory=dict)
+
+
+@dataclass
+class Budget:
+    """What a council approved to spend and expected to earn at the start of a year."""
+
+    council: Council
+    # (kind, chapter) -> amount
+    chapters: dict[tuple[str, str], Decimal] = field(default_factory=dict)
+    # policy (two digits) -> amount
     policies: dict[str, Decimal] = field(default_factory=dict)
 
 
@@ -160,19 +177,43 @@ def read_accounts(
             planned=money(r["imported"]), executed=money(r["importer"])
         )
 
-    spent: dict[str, dict[str, Decimal]] = defaultdict(lambda: defaultdict(Decimal))
+    for source_id, policies in _policies(councils, functional).items():
+        accounts(source_id).policies = policies
+
+    # A council that reported nothing has no accounts this year.
+    return [a for a in found.values() if a.chapters]
+
+
+def read_budgets(
+    councils: dict[str, Council], economic: Iterable[Row], functional: Iterable[Row]
+) -> list[Budget]:
+    found: dict[str, Budget] = {}
+    for r in economic:
+        chapter = r["cdcta"].strip()
+        kind = r["tipreig"].strip()
+        if r["id"] not in councils or len(chapter) != 1 or kind not in {"G", "I"}:
+            continue
+        budget = found.setdefault(r["id"], Budget(councils[r["id"]]))
+        budget.chapters[(kind, chapter)] = money(r["importe"])
+    for source_id, policies in _policies(councils, functional).items():
+        if source_id in found:
+            found[source_id].policies = policies
+    return [b for b in found.values() if b.chapters]
+
+
+def _policies(
+    councils: dict[str, Council], functional: Iterable[Row]
+) -> dict[str, dict[str, Decimal]]:
+    """Amount per policy and council, from the programme by chapter table."""
+    found: dict[str, dict[str, Decimal]] = defaultdict(lambda: defaultdict(Decimal))
     for r in functional:
         if r["id"] not in councils:
             continue
         # One chapter at a time, at policy level: no amount counted twice.
         if len(r["cdcta"].strip()) != 1 or len(r["cdfgr"].strip()) != 2:
             continue
-        spent[r["id"]][r["cdfgr"].strip()] += money(r["importe"])
-    for source_id, policies in spent.items():
-        accounts(source_id).policies = dict(policies)
-
-    # A council that reported nothing has no accounts this year.
-    return [a for a in found.values() if a.chapters]
+        found[r["id"]][r["cdfgr"].strip()] += money(r["importe"])
+    return {source_id: dict(policies) for source_id, policies in found.items()}
 
 
 def unzip_database(archive: Path, into: Path) -> Path:
