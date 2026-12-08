@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load static l10n %}
+{% block title %}Cerca de ti · Málaga en datos{% endblock %}
+{% block description %}Paradas de autobús, desfibriladores, aparcamientos de bici, paradas de taxi y wifi municipal cerca de cualquier punto de Málaga.{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<h1>Cerca de ti</h1>
+{% if lat is None %}
+<p class="lead">Paradas de autobús, desfibriladores, aparcamientos de bici, paradas de taxi y wifi municipal a menos de 800 metros de un punto.</p>
+{% if outside %}<p class="note">Ese punto queda fuera de Málaga. Prueba con otro.</p>{% endif %}
+<div class="choose">
+  <button type="button" class="button" id="locate" hidden>Usar mi ubicación</button>
+  <p class="muted" id="locate-status" role="status"></p>
+  <p>O elige un barrio:</p>
+  <ul class="chips" role="list">
+    {% for name, la, lo in neighbourhoods %}
+    <li><a href="?lat={{ la|unlocalize }}&amp;lon={{ lo|unlocalize }}">{{ name }}</a></li>
+    {% endfor %}
+  </ul>
+  <p class="muted">También puedes tocar el mapa en cualquier punto.</p>
+</div>
+<div id="map" class="map wide" data-pick="{{ base_url }}" aria-label="Mapa de Málaga: toca un punto para buscar alrededor" role="region"></div>
+{{ markers|default_if_none:""|json_script:"markers" }}
+<p class="muted small">Tu ubicación solo se usa para esta búsqueda: no se guarda.</p>
+{% else %}
+<p class="lead">A menos de 800 metros de {% if place_name %}<strong>{{ place_name }}</strong>{% else %}tu punto{% endif %}. <a href="{{ base_url }}">Cambiar de punto</a></p>
+<div class="split">
+  <div>
+    {% for group in layers %}
+    <section class="layer layer-{{ forloop.counter0 }}">
+      <h2>{{ group.label }}</h2>
+      {% if group.places %}
+      <ul class="list" role="list">
+        {% for n in group.places %}
+        <li>
+          <div class="place">
+            <span class="name">{{ n.place.name }}</span>
+            {% if n.place.detail %}<span class="muted">{{ n.place.detail }}</span>{% endif %}
+            {% if n.place.address %}<span class="muted">{{ n.place.address }}</span>{% endif %}
+            {% if n.place.hours %}<span class="muted">Horario: {{ n.place.hours }}</span>{% endif %}
+            {% if n.place.extra.lines %}<span class="line-list">{% for l in n.place.extra.lines %}<a class="line-badge small" href="{% url 'bus_line' l %}">{{ l }}</a>{% endfor %}</span>{% endif %}
+            {% if n.place.extra.spaces %}<span class="muted">{{ n.place.extra.spaces }} plazas</span>{% endif %}
+          </div>
+          <span class="distance">{{ n.metres }} m</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="muted">Ninguno a menos de 800 metros.</p>
+      {% endif %}
+    </section>
+    {% endfor %}
+    <section>
+      <h2>Aparcamientos municipales más cercanos</h2>
+      <ul class="list" role="list">
+        {% for distance, row in car_parks %}
+        <li>
+          <a href="{% url 'car_park' row.car_park.code|lower %}"><span class="name">{{ row.car_park.label }}</span><span class="muted">a {{ distance }}</span></a>
+          <span class="free{% if row.free_spaces == 0 %} full{% endif %}">{% if row.free_spaces is None %}—{% elif row.free_spaces == 0 %}Lleno{% else %}{{ row.free_spaces }} <small>libres</small>{% endif %}</span>
+        </li>
+        {% empty %}
+        <li class="muted">Sin datos de aparcamientos.</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+  <div id="map" class="map" aria-label="Mapa de lo que hay cerca" role="region"></div>
+</div>
+{{ markers|json_script:"markers" }}
+{% endif %}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/map.js' %}"></script>
+{% if lat is None %}<script src="{% static 'js/locate.js' %}"></script>{% endif %}
+{% endblock %}

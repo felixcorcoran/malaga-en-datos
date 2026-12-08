@@ -1,0 +1,32 @@
+name: Places
+
+# Once a week, refresh the point layers behind "Cerca de ti" (bus stops,
+# defibrillators, bike parking, taxi ranks, municipal wifi). They change rarely.
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: places
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    if: ${{ vars.COLLECT_ENABLED == 'true' }}
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked --no-dev
+      - run: echo "DJANGO_SECRET_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: uv run python manage.py migrate --no-input
+      - run: uv run python manage.py import_places

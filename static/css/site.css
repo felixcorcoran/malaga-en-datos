@@ -104,3 +104,23 @@ a.card:hover { border-color: var(--accent); }
 .prose { max-width: 44rem; }
 .site-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 0.9rem; }
 .site-footer .wrap { padding-block: 20px; }
+
+/* Cerca de ti */
+.button { font: inherit; font-weight: 600; background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 10px 16px; cursor: pointer; }
+@media (prefers-color-scheme: dark) { .button { color: #1c1917; } }
+.chips { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.chips a { display: inline-block; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); text-decoration: none; }
+.chips a:hover { border-color: var(--accent); }
+.small { font-size: 0.9rem; }
+.place { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.place .name { font-weight: 600; }
+.place .muted { font-size: 0.9rem; overflow-wrap: anywhere; }
+.distance { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.line-list { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.line-badge.small { min-width: 1.9em; padding: 0 5px; font-size: 0.85rem; text-decoration: none; }
+.layer h2::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; border: 1.5px solid #fff; box-shadow: 0 0 0 1px var(--line); vertical-align: 0; }
+.layer-0 h2::before { background: #c2410c; }
+.layer-1 h2::before { background: #be123c; }
+.layer-2 h2::before { background: #15803d; }
+.layer-3 h2::before { background: #a16207; }
+.layer-4 h2::before { background: #6d28d9; }

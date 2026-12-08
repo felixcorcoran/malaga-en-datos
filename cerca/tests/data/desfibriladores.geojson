@@ -1,0 +1,179 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": "da_desfibriladores.fid--175d4967_1a255b9b3bf_2232",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.43877342,
+     36.72193336
+    ]
+   },
+   "geometry_name": "wkb_geometry",
+   "properties": {
+    "ogc_fid": 6322587,
+    "name": null,
+    "description": null,
+    "timestamp": null,
+    "begin": null,
+    "end": null,
+    "altitudemode": null,
+    "tessellate": -1,
+    "extrude": 0,
+    "visibility": -1,
+    "draworder": null,
+    "icon": null,
+    "id": "14284",
+    "nombre": "DEA_714",
+    "descripcion": "BIBLIOTECA MIGUEL DE CERVANTES",
+    "direccion": "CALLE JUAN FERNÁNDEZ SÚRIA, 2",
+    "url": null,
+    "email": null,
+    "contacto": null,
+    "horarios": "L-V de 09:00-21:00h\r\nS- 09:00-14:00",
+    "precios": null,
+    "titularidad": "MUNICIPAL",
+    "tarjetajoven": "No",
+    "accesopmr": "No",
+    "tlfcontacto": null,
+    "infoesp": null,
+    "VEINTICUATROHORAS": "No"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "da_desfibriladores.fid--175d4967_1a255b9b3bf_2233",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.36314818,
+     36.72140438
+    ]
+   },
+   "geometry_name": "wkb_geometry",
+   "properties": {
+    "ogc_fid": 6322588,
+    "name": null,
+    "description": null,
+    "timestamp": null,
+    "begin": null,
+    "end": null,
+    "altitudemode": null,
+    "tessellate": -1,
+    "extrude": 0,
+    "visibility": -1,
+    "draworder": null,
+    "icon": null,
+    "id": "7092",
+    "nombre": "DEA_207",
+    "descripcion": "Panadería Salvador Echevarría del Palo (Entrada)",
+    "direccion": "AVENIDA DE JUAN SEBASTIÁN ELCANO, 164",
+    "url": null,
+    "email": null,
+    "contacto": null,
+    "horarios": "L a D 06:30 a 21:30",
+    "precios": null,
+    "titularidad": "PRIVADA",
+    "tarjetajoven": "No",
+    "accesopmr": "No",
+    "tlfcontacto": null,
+    "infoesp": null,
+    "VEINTICUATROHORAS": "No"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "da_desfibriladores.fid--175d4967_1a255b9b3bf_2234",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.36108518,
+     36.72203324
+    ]
+   },
+   "geometry_name": "wkb_geometry",
+   "properties": {
+    "ogc_fid": 6322589,
+    "name": null,
+    "description": null,
+    "timestamp": null,
+    "begin": null,
+    "end": null,
+    "altitudemode": null,
+    "tessellate": -1,
+    "extrude": 0,
+    "visibility": -1,
+    "draworder": null,
+    "icon": null,
+    "id": "10568",
+    "nombre": "DEA_645",
+    "descripcion": "EDUCACION CE San Estanislao de Kostka (Junto a los campos deportivos, detrás de la cocina)",
+    "direccion": "AVENIDA DE JUAN SEBASTIÁN ELCANO, 185",
+    "url": null,
+    "email": null,
+    "contacto": null,
+    "horarios": "L a J 08:00 a 17:00 V 08:00 a 15:00\r\n",
+    "precios": null,
+    "titularidad": "PRIVADA",
+    "tarjetajoven": "No",
+    "accesopmr": "No",
+    "tlfcontacto": null,
+    "infoesp": null,
+    "VEINTICUATROHORAS": "No"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "da_desfibriladores.fid--175d4967_1a255b9b3bf_2235",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.42018743,
+     36.71758883
+    ]
+   },
+   "geometry_name": "wkb_geometry",
+   "properties": {
+    "ogc_fid": 6322590,
+    "name": null,
+    "description": null,
+    "timestamp": null,
+    "begin": null,
+    "end": null,
+    "altitudemode": null,
+    "tessellate": -1,
+    "extrude": 0,
+    "visibility": -1,
+    "draworder": null,
+    "icon": null,
+    "id": "3638",
+    "nombre": "DEA_088",
+    "descripcion": "Parking Plaza de la Marina. Exterior Cabina",
+    "direccion": "PLAZA DE LA MARINA, 6",
+    "url": null,
+    "email": null,
+    "contacto": null,
+    "horarios": "08:00-22:00",
+    "precios": null,
+    "titularidad": "MUNICIPAL",
+    "tarjetajoven": "No",
+    "accesopmr": "No",
+    "tlfcontacto": null,
+    "infoesp": null,
+    "VEINTICUATROHORAS": "No"
+   }
+  }
+ ],
+ "totalFeatures": 625,
+ "numberMatched": 625,
+ "numberReturned": 625,
+ "timeStamp": "2026-12-08T13:04:03.599Z",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  }
+ }
+}

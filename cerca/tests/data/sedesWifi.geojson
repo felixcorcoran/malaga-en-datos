@@ -1,0 +1,87 @@
+{
+ "numberReturned": 87,
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  }
+ },
+ "totalFeatures": 87,
+ "numberMatched": 87,
+ "features": [
+  {
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.42964,
+     36.71427991,
+     0
+    ]
+   },
+   "geometry_name": "SDOPUNTO",
+   "type": "Feature",
+   "properties": {
+    "ID_EQUIPAMIENTO": 25,
+    "FINALIDAD": "Centro donde se desarrollan actividades Culturales, recreativas, talleres, lugar de reuniones, etc. para su ámbito de influencia (barrio del Perchel)",
+    "TOOLTIP": "Centro municipal socialcultural del Perchel \"La Serna\" (Distrito 1 Centro)"
+   },
+   "id": "da_sedesWifi.fid--175d4967_1a253cca127_-75d4"
+  },
+  {
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.42513,
+     36.72565991,
+     0
+    ]
+   },
+   "geometry_name": "SDOPUNTO",
+   "type": "Feature",
+   "properties": {
+    "ID_EQUIPAMIENTO": 63,
+    "FINALIDAD": "- Servicio de Calidad y Modernización\r\n- Centro de Formación para los empleados municipales\r\n- Servicios Centrales del Servicio de Atención Integral a la Ciudadanía",
+    "TOOLTIP": "Servicio de Calidad y Modernización - Centro Municipal de Formación (CMF) - Servicio de Atención Integral a la Ciudadanía (SAIC)"
+   },
+   "id": "da_sedesWifi.fid--175d4967_1a253cca127_-75d3"
+  },
+  {
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.43602,
+     36.72844991,
+     0
+    ]
+   },
+   "geometry_name": "SDOPUNTO",
+   "type": "Feature",
+   "properties": {
+    "ID_EQUIPAMIENTO": 65,
+    "FINALIDAD": "El Centro de Servicios Sociales, a través de un equipo interdisciplinar, ofrece:\r\n- Una atención personalizada a individuos, grupos y entidades. \r\n- El estudio, valoración y tratamiento de las necesidades sociales. \r\n- La gestión de servicios y prestaciones sociales acorde con el diagnóstico social y las Normativas de Servicios Sociales vigentes. \r\n- Realización de actividades comunitarias.\r\n",
+    "TOOLTIP": " Centro de Servicios Sociales Comunitarios Distrito Bailén-Miraflores"
+   },
+   "id": "da_sedesWifi.fid--175d4967_1a253cca127_-75d2"
+  },
+  {
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.44032,
+     36.69856991,
+     0
+    ]
+   },
+   "geometry_name": "SDOPUNTO",
+   "type": "Feature",
+   "properties": {
+    "ID_EQUIPAMIENTO": 83,
+    "FINALIDAD": "- Oficinas de atención al público donde se podrán realizar diferentes trámites relacionados con los tributos municipales, padrón de habitantes, sanciones en materia de infracciones de tráfico y las derivadas de la ordenanza para la Garantía de la Convivencia Ciudadana y la Protección del Espacio Urbano.<br>",
+    "TOOLTIP": "Edificio Tabacalera - Módulo 1. O.A. Gestión Tributaria"
+   },
+   "id": "da_sedesWifi.fid--175d4967_1a253cca127_-75d1"
+  }
+ ],
+ "timeStamp": "2026-12-08T03:57:51.104Z",
+ "type": "FeatureCollection"
+}

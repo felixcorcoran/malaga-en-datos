@@ -14,9 +14,10 @@
     <div class="wrap">
       <a class="brand" href="{% url 'home' %}">Málaga <span>en datos</span></a>
       <nav aria-label="Secciones">
-        {% url 'car_parks' as car_parks_url %}{% url 'buses' as buses_url %}{% url 'about' as about_url %}
+        {% url 'car_parks' as car_parks_url %}{% url 'buses' as buses_url %}{% url 'near' as near_url %}{% url 'about' as about_url %}
         <a href="{{ car_parks_url }}"{% if request.path|slice:":15" == car_parks_url %} aria-current="page"{% endif %}>Aparcamientos</a>
         <a href="{{ buses_url }}"{% if request.path|slice:":11" == buses_url %} aria-current="page"{% endif %}>Autobuses</a>
+        <a href="{{ near_url }}"{% if request.path == near_url %} aria-current="page"{% endif %}>Cerca de ti</a>
         <a href="{{ about_url }}"{% if request.path == about_url %} aria-current="page"{% endif %}>Acerca de</a>
       </nav>
     </div>

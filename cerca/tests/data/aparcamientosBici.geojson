@@ -1,0 +1,131 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": "da_aparcamientosBici.fid--175d4967_1a253c6bd80_-23d7",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.424337,
+     36.72867204,
+     0
+    ]
+   },
+   "geometry_name": "SDOGEOMETRIA",
+   "properties": {
+    "ID": 65976,
+    "NOMBRE": "APARCABICIS_174",
+    "DESCRIPCION": "Esquina con c/ San Jorge.",
+    "DIRECCION": "CALLE DUQUE DE RIVAS, 28 ",
+    "URL": null,
+    "EMAIL": null,
+    "CONTACTO": null,
+    "HORARIOS": null,
+    "PRECIOS": null,
+    "TITULARIDAD": "MUNICIPAL",
+    "TARJETAJOVEN": "No",
+    "ACCESOPMR": "No",
+    "NROPLAZAS": "4",
+    "TOTALPLAZAS": 2084
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "da_aparcamientosBici.fid--175d4967_1a253c6bd80_-23d6",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.43301784,
+     36.72309384,
+     0
+    ]
+   },
+   "geometry_name": "SDOGEOMETRIA",
+   "properties": {
+    "ID": 65876,
+    "NOMBRE": "APARCABICIS_328",
+    "DESCRIPCION": "Esq. C/ Natalia",
+    "DIRECCION": "CALLE CATALUÑA, 9 ",
+    "URL": null,
+    "EMAIL": null,
+    "CONTACTO": null,
+    "HORARIOS": null,
+    "PRECIOS": null,
+    "TITULARIDAD": "MUNICIPAL",
+    "TARJETAJOVEN": "No",
+    "ACCESOPMR": "No",
+    "NROPLAZAS": "4",
+    "TOTALPLAZAS": 2084
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "da_aparcamientosBici.fid--175d4967_1a253c6bd80_-23d5",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.431579,
+     36.72474204,
+     0
+    ]
+   },
+   "geometry_name": "SDOGEOMETRIA",
+   "properties": {
+    "ID": 66008,
+    "NOMBRE": "APARCABICIS_185",
+    "DESCRIPCION": "Esquina Avenida Barcelona.",
+    "DIRECCION": "CALLE CALZADA DE LA TRINIDAD, 1 ",
+    "URL": null,
+    "EMAIL": null,
+    "CONTACTO": null,
+    "HORARIOS": null,
+    "PRECIOS": null,
+    "TITULARIDAD": "MUNICIPAL",
+    "TARJETAJOVEN": "No",
+    "ACCESOPMR": "No",
+    "NROPLAZAS": "6",
+    "TOTALPLAZAS": 2084
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "da_aparcamientosBici.fid--175d4967_1a253c6bd80_-23d4",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.358914,
+     36.72150904,
+     0
+    ]
+   },
+   "geometry_name": "SDOGEOMETRIA",
+   "properties": {
+    "ID": 66061,
+    "NOMBRE": "APARCABICIS_268",
+    "DESCRIPCION": "A la altura del número 18",
+    "DIRECCION": "CALLE REAL, 18 ",
+    "URL": null,
+    "EMAIL": null,
+    "CONTACTO": null,
+    "HORARIOS": null,
+    "PRECIOS": null,
+    "TITULARIDAD": "MUNICIPAL",
+    "TARJETAJOVEN": "No",
+    "ACCESOPMR": "No",
+    "NROPLAZAS": "6",
+    "TOTALPLAZAS": 2084
+   }
+  }
+ ],
+ "totalFeatures": 233,
+ "numberMatched": 233,
+ "numberReturned": 233,
+ "timeStamp": "2026-12-08T03:54:46.366Z",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  }
+ }
+}

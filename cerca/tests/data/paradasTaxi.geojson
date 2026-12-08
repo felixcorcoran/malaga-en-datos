@@ -1,0 +1,131 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "id": "da_transporte_paradasTaxi.fid--175d4967_1a253cca127_-78c8",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.42892617,
+     36.72147539,
+     0
+    ]
+   },
+   "geometry_name": "SDOGEOMETRIA",
+   "properties": {
+    "ID": 1144,
+    "NOMBRE": "PT-73 ARMENGUAL DE LA MOTA",
+    "DESCRIPCION": "ESQ. MARMOLES",
+    "DIRECCION": "CALLE ARMENGUAL DE LA MOTA, 38 ",
+    "URL": null,
+    "EMAIL": null,
+    "CONTACTO": null,
+    "HORARIOS": "24 horas",
+    "PRECIOS": null,
+    "TITULARIDAD": "MUNICIPAL",
+    "TARJETAJOVEN": "No",
+    "ACCESOPMR": "No",
+    "ACCESIBLE": "No",
+    "CAPACIDADVEHICULOS": "5"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "da_transporte_paradasTaxi.fid--175d4967_1a253cca127_-78c7",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.4319528,
+     36.73774915,
+     0
+    ]
+   },
+   "geometry_name": "SDOGEOMETRIA",
+   "properties": {
+    "ID": 1098,
+    "NOMBRE": "PT-30 LA PALMA",
+    "DESCRIPCION": "ESQ. DUERO",
+    "DIRECCION": "CALLE DEVA, 3 ",
+    "URL": null,
+    "EMAIL": null,
+    "CONTACTO": null,
+    "HORARIOS": "de 08 h. a 22 horas",
+    "PRECIOS": null,
+    "TITULARIDAD": "MUNICIPAL",
+    "TARJETAJOVEN": "No",
+    "ACCESOPMR": "No",
+    "ACCESIBLE": "No",
+    "CAPACIDADVEHICULOS": "4"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "da_transporte_paradasTaxi.fid--175d4967_1a253cca127_-78c6",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.42667727,
+     36.74355368,
+     0
+    ]
+   },
+   "geometry_name": "SDOGEOMETRIA",
+   "properties": {
+    "ID": 14699,
+    "NOMBRE": "PT-123 JANE BOWLES",
+    "DESCRIPCION": null,
+    "DIRECCION": "AVENIDA DE JANE BOWLES, 1 ",
+    "URL": null,
+    "EMAIL": null,
+    "CONTACTO": null,
+    "HORARIOS": null,
+    "PRECIOS": null,
+    "TITULARIDAD": "MUNICIPAL",
+    "TARJETAJOVEN": "No",
+    "ACCESOPMR": "No",
+    "ACCESIBLE": "No",
+    "CAPACIDADVEHICULOS": "3"
+   }
+  },
+  {
+   "type": "Feature",
+   "id": "da_transporte_paradasTaxi.fid--175d4967_1a253cca127_-78c5",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -4.41421604,
+     36.70608576,
+     0
+    ]
+   },
+   "geometry_name": "SDOGEOMETRIA",
+   "properties": {
+    "ID": 1137,
+    "NOMBRE": "PT-66 MUELLE DE LEVANTE-2",
+    "DESCRIPCION": "MUELLE DE LEVANTE TERMINAL A Y B",
+    "DIRECCION": "PASEO DE LA FAROLA, 21 ",
+    "URL": null,
+    "EMAIL": null,
+    "CONTACTO": null,
+    "HORARIOS": "24 horas",
+    "PRECIOS": null,
+    "TITULARIDAD": "MUNICIPAL",
+    "TARJETAJOVEN": "No",
+    "ACCESOPMR": "No",
+    "ACCESIBLE": "No",
+    "CAPACIDADVEHICULOS": "21"
+   }
+  }
+ ],
+ "totalFeatures": 107,
+ "numberMatched": 107,
+ "numberReturned": 107,
+ "timeStamp": "2026-12-08T03:57:49.322Z",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::4326"
+  }
+ }
+}

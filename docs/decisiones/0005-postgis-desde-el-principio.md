@@ -14,3 +14,5 @@ Usar la imagen `postgis/postgis` en Docker Compose y en CI desde ya, aunque la f
 
 - Cuando llegue GeoDjango no hará falta cambiar de imagen ni de base de datos.
 - Las columnas de latitud y longitud se podrán convertir a `PointField` con una migración.
+
+Actualización (08/12/2026): «Cerca de ti» no usa PostGIS ni GeoDjango por ahora, porque Vercel no tiene GDAL y con unos miles de puntos no hace falta. Ver [0008](0008-cerca-de-ti-sin-geodjango.md).
