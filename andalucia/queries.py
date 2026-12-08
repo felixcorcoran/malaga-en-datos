@@ -128,10 +128,6 @@ class Detail:
     def per_person(self) -> Decimal:
         return self.accounts.spent / self.accounts.population
 
-    @property
-    def history_largest(self) -> Decimal:
-        return max((a.spent / a.population for a in self.history), default=Decimal(1))
-
 
 def _peer_medians(year: AccountsYear, band: Band, kind: str, group: str) -> dict[str, Decimal]:
     """Median per person for each code; a council with nothing in a code counts as zero."""
@@ -255,4 +251,68 @@ def provinces(year: AccountsYear) -> list[ProvinceSummary]:
             for (code, name), rows in grouped.items()
         ),
         key=lambda p: p.name,
+    )
+
+
+MAX_COMPARED = 4
+
+
+def find_municipality(text: str) -> Municipality | None:
+    """By INE code or by name, with or without accents and article."""
+    text = text.strip()
+    if not text:
+        return None
+    if text.isdigit():
+        return Municipality.objects.filter(code=text.zfill(5)).first()
+    return Municipality.objects.filter(sort_name=sort_name(text)).first()
+
+
+@dataclass(frozen=True)
+class CompareRow:
+    name: str
+    values: list[Decimal | None]  # per person, one per council
+    largest: Decimal
+
+
+@dataclass(frozen=True)
+class Comparison:
+    year: AccountsYear
+    accounts: list[Accounts]
+    rows: list[CompareRow]
+
+
+def compare(municipalities: list[Municipality], year: AccountsYear) -> Comparison:
+    """Spending per person by policy, side by side; a council that did not
+    report that year is left out."""
+    found = {
+        a.municipality_id: a
+        for a in Accounts.objects.filter(
+            year=year, municipality__in=municipalities, population__gt=0
+        ).select_related("municipality__province")
+    }
+    accounts = [found[m.code] for m in municipalities if m.code in found]
+    per_policy: dict[str, dict[int, Decimal]] = defaultdict(dict)
+    for accounts_id, code, executed in Amount.objects.filter(
+        accounts__in=accounts, group=Amount.Group.POLICY
+    ).values_list("accounts_id", "code", "executed"):
+        per_policy[code][accounts_id] = executed
+    rows = []
+    for code, by_council in per_policy.items():
+        values = [by_council[a.pk] / a.population if a.pk in by_council else None for a in accounts]
+        present = [v for v in values if v is not None]
+        if not any(present):
+            continue
+        rows.append(CompareRow(POLICIES.get(code, code), values, max(present)))
+    rows.sort(key=lambda r: max(v or Decimal(0) for v in r.values), reverse=True)
+    return Comparison(year, accounts, rows)
+
+
+def common_years(municipalities: list[Municipality]) -> list[AccountsYear]:
+    """Years in which at least one of them reported, newest first."""
+    return list(
+        AccountsYear.objects.filter(
+            accounts__municipality__in=municipalities, accounts__population__gt=0
+        )
+        .distinct()
+        .order_by("-year")
     )

@@ -75,6 +75,15 @@ Lo de toda Andalucía sale solo de fuentes iguales para todos los municipios.
 - **Cuentas de los ayuntamientos:** las liquidaciones que publica el Ministerio de Hacienda en CONPREL, una base de datos Access por año. `manage.py import_accounts` la descarga, la lee con `mdb-export` y guarda los ayuntamientos andaluces (consolidados con sus organismos autónomos) en `andalucia.Accounts` (totales y población) y `andalucia.Amount` (capítulos y políticas de gasto, previsto y gastado). Las páginas `/andalucia/` y `/andalucia/<código INE>/` comparan por habitante con la mediana de los municipios de tamaño parecido. Cada mes se reimportan los dos últimos años (flujo `accounts.yml`). Detalles en [0010](decisiones/0010-cuentas-de-los-ayuntamientos-andaluces.md).
 - **Autobuses metropolitanos:** el GTFS unificado de los nueve consorcios de transporte, importado cada semana con `manage.py import_transport` en `transporte.Area`, `Route` (con viajes de un miércoles normal y el recorrido para el mapa), `Stop` y `RouteStop`. Las próximas salidas de cada parada se piden a la API de los consorcios al abrir la página, con un minuto de caché. Páginas en `/transporte/`. Detalles en [0011](decisiones/0011-autobuses-metropolitanos.md).
 
+## Descargas, estado e inflación
+
+- `/datos/`: la historia guardada en CSV (aparcamientos por aparcamiento y mes, autobuses por mes, cuentas andaluzas por año), generada al vuelo.
+- `/estado/`: cuándo se leyó cada fuente por última vez y qué ha fallado en las últimas 24 horas.
+- `precios.PriceIndex`: IPC medio anual del INE, para mostrar importes en euros constantes.
+- `/sitemap.xml` y `/robots.txt`.
+
+Detalles en [0012](decisiones/0012-descargas-estado-e-inflacion.md).
+
 ## Decisiones
 
 Ver [decisiones/](decisiones/).

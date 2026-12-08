@@ -15,6 +15,8 @@ The portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publishes 
 
 - **Budgets (Presupuestos):** what the council plans to spend each year since 2011, by area and type of spending, where the money comes from and how it changes year on year.
 - **Andalucía:** what every Andalusian town council actually spent since 2014, per person and by area, how much of its budget it got to spend, and how it compares with councils of a similar size. Data from the Ministry of Finance (CONPREL).
+- **Compare councils:** up to four Andalusian councils side by side, area by area, per person.
+- **Downloads and status:** all the stored history as CSV (`/datos/`) and a page that says whether each source is up to date (`/estado/`). Amounts can be shown after inflation (INE's CPI).
 - **Metropolitan buses (Bus metropolitano):** the lines and stops of Andalucía's nine metropolitan transport consortia, with their route, how many trips they run on a working day and what leaves each stop in the next hour.
 
 Next:
@@ -57,6 +59,7 @@ uv run python manage.py collect buses      # buses only
 uv run python manage.py collect --prune    # and delete old positions
 uv run python manage.py import_places      # "Near you" layers (once a week)
 uv run python manage.py import_budgets     # budgets since 2011 (once a week)
+uv run python manage.py import_prices      # INE's CPI, to show amounts after inflation (once a week)
 uv run python manage.py import_transport   # metropolitan bus lines and stops (once a week)
 uv run python manage.py import_accounts    # Andalusian councils' accounts, last two years (needs mdbtools; --all for every year since 2014)
 ```

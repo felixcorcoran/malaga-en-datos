@@ -167,3 +167,13 @@ a.card:hover { border-color: var(--accent); }
 .stops a { color: var(--text); }
 .list a.line-badge { display: inline-block; }
 .departure { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tag { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 1px 8px; border-radius: 999px; margin-left: 6px; vertical-align: 1px; }
+.tag.ok { background: #dcfce7; color: #14532d; }
+.tag.warn { background: var(--warn-bg); color: var(--warn-text); }
+.tag.bad { background: #fee2e2; color: #7f1d1d; }
+@media (prefers-color-scheme: dark) { .tag.ok { background: #14532d; color: #dcfce7; } .tag.bad { background: #7f1d1d; color: #fee2e2; } }
+.compare-table td { min-width: 8rem; }
+.compare-table th.group { font-size: 0.85rem; color: var(--muted); font-weight: 600; background: var(--bg); }
+.cell-bar { display: block; height: 4px; margin-top: 4px; border-radius: 2px; background: var(--line); }
+.cell-bar span { display: block; height: 100%; margin-left: auto; border-radius: 2px; background: var(--accent); }
+.nowrap { white-space: nowrap; }

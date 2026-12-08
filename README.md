@@ -15,6 +15,8 @@ El portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publica có
 
 - **Presupuestos:** en qué prevé gastar el Ayuntamiento cada año desde 2011, por áreas y tipo de gasto, de dónde sale el dinero y cómo cambia de un año a otro.
 - **Andalucía:** lo que de verdad gastó cada ayuntamiento andaluz desde 2014, por habitante y por áreas, qué parte de lo previsto llegó a gastar y cómo queda frente a los municipios de su tamaño. Datos del Ministerio de Hacienda (CONPREL).
+- **Comparar ayuntamientos:** hasta cuatro municipios andaluces lado a lado, área por área, por habitante.
+- **Datos descargables y estado:** toda la historia guardada en CSV (`/datos/`) y una página que dice si cada fuente está al día (`/estado/`). Los importes se pueden ver descontando la inflación (IPC del INE).
 - **Bus metropolitano:** las líneas y paradas de los nueve consorcios de transporte metropolitano de Andalucía, con su recorrido, cuántos viajes hacen un día laborable y qué sale en la próxima hora de cada parada.
 
 Después vendrán:
@@ -57,6 +59,7 @@ uv run python manage.py collect buses      # solo autobuses
 uv run python manage.py collect --prune    # y borra posiciones antiguas
 uv run python manage.py import_places      # capas de «Cerca de ti» (una vez a la semana)
 uv run python manage.py import_budgets     # presupuestos desde 2011 (una vez a la semana)
+uv run python manage.py import_prices      # IPC del INE, para ver importes sin inflación (una vez a la semana)
 uv run python manage.py import_transport   # líneas y paradas de los consorcios de transporte (una vez a la semana)
 uv run python manage.py import_accounts    # cuentas de los ayuntamientos andaluces, últimos dos años (necesita mdbtools; --all para todos desde 2014)
 ```

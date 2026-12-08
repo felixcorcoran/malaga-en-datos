@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Descargar los datos · Málaga en datos{% endblock %}
+{% block description %}La historia de los aparcamientos y autobuses de Málaga y las cuentas de los ayuntamientos andaluces, en CSV.{% endblock %}
+{% block content %}
+<h1>Descargar los datos</h1>
+<p class="lead">El Ayuntamiento solo publica cómo está la ciudad ahora mismo. Aquí está todo lo que se ha guardado desde que empezó la recogida, en CSV, para que lo uses como quieras.</p>
+
+<section>
+  <h2>Aparcamientos</h2>
+  {% if car_park_months %}
+  <p class="muted small">Una lectura por aparcamiento cada vez que el Ayuntamiento publica una nueva (unos 5 minutos). Columnas: aparcamiento, hora (de Madrid, ISO 8601), plazas libres. Un fichero por aparcamiento y mes.</p>
+  <div class="table-scroll">
+  <table class="data">
+    <thead><tr><th scope="col">Aparcamiento</th>{% for m in car_park_months %}<th scope="col">{{ m }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for c in car_parks %}<tr><th scope="row">{{ c.label }}</th>{% for m in car_park_months %}<td><a href="{% url 'car_park_csv' c.code|lower m %}" download>CSV</a></td>{% endfor %}</tr>{% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}<p class="muted">Todavía no hay lecturas.</p>{% endif %}
+</section>
+
+<section>
+  <h2>Autobuses de la EMT</h2>
+  {% if bus_months %}
+  <p class="muted small">Cuántos autobuses distintos de cada línea circularon cada hora. Columnas: línea, hora de inicio (de Madrid), autobuses, muestras (cuántas veces se leyó la línea en esa hora).</p>
+  <nav class="chips" aria-label="Meses de autobuses">{% for m in bus_months %}<a href="{% url 'buses_csv' m %}" download>{{ m }}</a>{% endfor %}</nav>
+  {% else %}<p class="muted">Todavía no hay resúmenes.</p>{% endif %}
+</section>
+
+<section>
+  <h2>Cuentas de los ayuntamientos andaluces</h2>
+  {% if accounts_years %}
+  <p class="muted small">Un ayuntamiento por fila: población, gasto e ingreso previstos y realizados, y lo gastado en cada política de gasto (columnas <code>politica_01</code> a <code>politica_94</code>), en euros.</p>
+  <nav class="chips" aria-label="Años de cuentas">{% for y in accounts_years %}<a href="{% url 'accounts_csv' y.year %}" download>{{ y.year }}</a>{% endfor %}</nav>
+  {% else %}<p class="muted">Todavía no se han cargado.</p>{% endif %}
+</section>
+
+<section class="prose">
+  <h2>Licencia</h2>
+  <p>Los datos de Málaga son del Ayuntamiento de Málaga (<a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>); las cuentas, del Ministerio de Hacienda (CONPREL). Si los usas, cita la fuente original. Ver también el <a href="{% url 'state' %}">estado de los datos</a>.</p>
+</section>
+{% endblock %}

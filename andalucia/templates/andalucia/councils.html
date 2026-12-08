@@ -12,6 +12,8 @@
   {% for y in years %}<a href="?anio={{ y.year }}"{% if y.year == year.year %} aria-current="page"{% endif %}>{{ y.year }}</a>{% endfor %}
 </nav>
 
+<p><a href="{% url 'compare' %}">Compara hasta cuatro municipios →</a> · <a href="{% url 'accounts_csv' year.year %}" download>Descarga {{ year.year }} en CSV</a></p>
+
 <section>
   <h2>Por provincias</h2>
   <div class="table-scroll">

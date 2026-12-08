@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Málaga en datos{% endblock %}</title>
   <meta name="description" content="{% block description %}Los datos abiertos de Málaga, guardados a lo largo del tiempo y explicados.{% endblock %}">
+  <link rel="canonical" href="{{ request.build_absolute_uri }}">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Málaga en datos">
+  <meta property="og:url" content="{{ request.build_absolute_uri }}">
+  <meta name="twitter:card" content="summary">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   {% block head %}{% endblock %}
 </head>
@@ -31,6 +37,7 @@
   <footer class="site-footer">
     <div class="wrap">
       <p>Datos: © Ayuntamiento de Málaga, <a href="https://datosabiertos.malaga.eu">datosabiertos.malaga.eu</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>. Cuentas municipales: Ministerio de Hacienda (CONPREL). Bus metropolitano: Red de Consorcios de Transporte de Andalucía. Mapas: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
+      <p><a href="{% url 'downloads' %}">Descargar los datos</a> · <a href="{% url 'state' %}">Estado de los datos</a></p>
       <p>Proyecto de <a href="https://github.com/felixcorcoran">Félix Corcoran</a> · <a href="https://github.com/felixcorcoran/malaga-en-datos">código</a></p>
     </div>
   </footer>

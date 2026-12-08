@@ -1,5 +1,9 @@
+from decimal import Decimal
+
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
+
+from precios.prices import deflator
 
 from . import queries
 from .models import AccountsYear, Municipality, Province
@@ -66,6 +70,19 @@ def council(request: HttpRequest, code: str) -> HttpResponse:
     if not years:
         raise Http404("No accounts for this council")
     year = _year(request, years)
+    detail = queries.detail(municipality, year)
+    prices = deflator()
+    real = prices is not None and request.GET.get("euros") == "constantes"
+    history: list[tuple[int, Decimal]] = []
+    if detail:
+        for h in detail.history:
+            per_person = h.spent / h.population
+            history.append(
+                (
+                    h.year_id,
+                    prices.factor(h.year_id) * per_person if real and prices else per_person,
+                )
+            )
     return render(
         request,
         "andalucia/council.html",
@@ -73,6 +90,37 @@ def council(request: HttpRequest, code: str) -> HttpResponse:
             "municipality": municipality,
             "years": years,
             "year": year,
-            "detail": queries.detail(municipality, year),
+            "detail": detail,
+            "prices": prices,
+            "real": real,
+            "history": history,
+            "history_largest": max((v for _, v in history), default=Decimal(1)),
+        },
+    )
+
+
+def compare(request: HttpRequest) -> HttpResponse:
+    asked = [t for t in request.GET.getlist("m") if t.strip()][: queries.MAX_COMPARED]
+    chosen: list[Municipality] = []
+    missing = []
+    for text in asked:
+        found = queries.find_municipality(text)
+        if found is None:
+            missing.append(text)
+        elif found not in chosen:
+            chosen.append(found)
+    years = queries.common_years(chosen) if chosen else []
+    comparison = queries.compare(chosen, _year(request, years)) if years else None
+    return render(
+        request,
+        "andalucia/compare.html",
+        {
+            "chosen": chosen,
+            "missing": missing,
+            "years": years,
+            "comparison": comparison,
+            "slots": range(max(0, queries.MAX_COMPARED - len(chosen))),
+            "names": Municipality.objects.values_list("name", flat=True),
+            "codes": "&".join(f"m={m.code}" for m in chosen),
         },
     )
