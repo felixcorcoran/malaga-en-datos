@@ -14,12 +14,13 @@
     <div class="wrap">
       <a class="brand" href="{% url 'home' %}">Málaga <span>en datos</span></a>
       <nav aria-label="Secciones">
-        {% url 'car_parks' as car_parks_url %}{% url 'buses' as buses_url %}{% url 'near' as near_url %}{% url 'budget' as budget_url %}{% url 'councils' as councils_url %}{% url 'about' as about_url %}
+        {% url 'car_parks' as car_parks_url %}{% url 'buses' as buses_url %}{% url 'near' as near_url %}{% url 'budget' as budget_url %}{% url 'councils' as councils_url %}{% url 'transport' as transport_url %}{% url 'about' as about_url %}
         <a href="{{ car_parks_url }}"{% if request.path|slice:":15" == car_parks_url %} aria-current="page"{% endif %}>Aparcamientos</a>
         <a href="{{ buses_url }}"{% if request.path|slice:":11" == buses_url %} aria-current="page"{% endif %}>Autobuses</a>
         <a href="{{ near_url }}"{% if request.path == near_url %} aria-current="page"{% endif %}>Cerca de ti</a>
         <a href="{{ budget_url }}"{% if request.path == budget_url %} aria-current="page"{% endif %}>Presupuestos</a>
         <a href="{{ councils_url }}"{% if request.path|slice:":11" == councils_url %} aria-current="page"{% endif %}>Andalucía</a>
+        <a href="{{ transport_url }}"{% if request.path|slice:":12" == transport_url %} aria-current="page"{% endif %}>Bus metropolitano</a>
         <a href="{{ about_url }}"{% if request.path == about_url %} aria-current="page"{% endif %}>Acerca de</a>
       </nav>
     </div>
@@ -29,7 +30,7 @@
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      <p>Datos: © Ayuntamiento de Málaga, <a href="https://datosabiertos.malaga.eu">datosabiertos.malaga.eu</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>. Cuentas municipales: Ministerio de Hacienda (CONPREL). Mapas: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
+      <p>Datos: © Ayuntamiento de Málaga, <a href="https://datosabiertos.malaga.eu">datosabiertos.malaga.eu</a>, <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>. Cuentas municipales: Ministerio de Hacienda (CONPREL). Bus metropolitano: Red de Consorcios de Transporte de Andalucía. Mapas: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
       <p>Proyecto de <a href="https://github.com/felixcorcoran">Félix Corcoran</a> · <a href="https://github.com/felixcorcoran/malaga-en-datos">código</a></p>
     </div>
   </footer>

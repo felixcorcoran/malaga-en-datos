@@ -29,4 +29,18 @@
     <p>Los presupuestos municipales desde 2011, por áreas y año a año.</p>
   </a>
 </section>
+
+<section aria-labelledby="andalucia">
+  <h2 id="andalucia">Y en toda Andalucía</h2>
+  <div class="cards">
+    <a class="card" href="{% url 'councils' %}">
+      <h3>Cuentas de los ayuntamientos</h3>
+      <p>Lo que de verdad gastó cada ayuntamiento andaluz, por habitante, comparado con los municipios de su tamaño.</p>
+    </a>
+    <a class="card" href="{% url 'transport' %}">
+      <h3>Bus metropolitano</h3>
+      <p>Líneas, paradas y próximas salidas de los nueve consorcios de transporte metropolitano.</p>
+    </a>
+  </div>
+</section>
 {% endblock %}

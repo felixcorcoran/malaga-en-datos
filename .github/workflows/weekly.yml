@@ -1,8 +1,8 @@
 name: Weekly
 
 # Once a week, refresh what changes rarely: the point layers behind "Cerca de
-# ti" and the approved budgets. Each runs as its own job, so one failing does
-# not stop the other.
+# ti", the approved budgets and the metropolitan bus lines. Each runs as its
+# own job, so one failing does not stop the others.
 on:
   schedule:
     - cron: "17 4 * * 1"
@@ -48,3 +48,19 @@ jobs:
       - run: uv sync --locked --no-dev
       - run: echo "DJANGO_SECRET_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - run: uv run python manage.py import_budgets
+
+  transport:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: places
+    if: ${{ always() && vars.COLLECT_ENABLED == 'true' }}
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked --no-dev
+      - run: echo "DJANGO_SECRET_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: uv run python manage.py import_transport

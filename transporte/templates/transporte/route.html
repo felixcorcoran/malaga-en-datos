@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Línea {{ route.code }} {{ route.name }} · Málaga en datos{% endblock %}
+{% block description %}Recorrido y paradas de la línea {{ route.code }} ({{ route.name }}) del {{ route.area.name }}.{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<p class="muted small"><a href="{% url 'transport' %}">Autobuses metropolitanos</a> › <a href="{% url 'area' route.area.slug %}">{{ route.area.name }}</a></p>
+<h1><span class="line-badge"{% if route.colour %} style="{{ route.badge_style }}"{% endif %}>{{ route.code }}</span> {{ route.name }}</h1>
+<p class="lead">{% if route.weekday_trips %}{{ route.weekday_trips }} viajes un miércoles normal{% if feed %} ({{ feed.reference_day|date:"j/n/Y" }}){% endif %}, sumando ida y vuelta.{% else %}Sin viajes un miércoles normal: puede ser una línea de fin de semana o de temporada.{% endif %}{% if route.url %} <a href="{{ route.url }}">Horarios en la web del consorcio</a>.{% endif %}</p>
+{% if markers %}<div id="map" class="map wide" aria-label="Mapa de la línea {{ route.code }}" role="region"></div>{{ markers|json_script:"markers" }}{{ paths|json_script:"paths" }}{% endif %}
+<div class="two">
+  {% for d in directions %}
+  <section>
+    <h2>{{ d.name }}: hacia {{ d.to }}</h2>
+    <ol class="stops">
+      {% for s in d.stops %}<li><a href="{% url 'stop' s.id %}">{{ s.name }}</a></li>{% endfor %}
+    </ol>
+  </section>
+  {% empty %}
+  <p class="muted">El fichero no trae las paradas de esta línea.</p>
+  {% endfor %}
+</div>
+{% include "transporte/_source.html" %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/map.js' %}"></script>{% endblock %}

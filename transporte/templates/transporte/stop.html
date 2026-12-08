@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Parada {{ stop.name }} · Málaga en datos{% endblock %}
+{% block description %}Próximas salidas y líneas de la parada {{ stop.name }} ({{ stop.area.name }}).{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<p class="muted small"><a href="{% url 'transport' %}">Autobuses metropolitanos</a> › <a href="{% url 'area' stop.area.slug %}">{{ stop.area.name }}</a></p>
+<h1>{{ stop.name }}</h1>
+<div class="two">
+  <section>
+    <h2>Próxima hora</h2>
+    {% if departures is None %}
+    <p class="note">No se ha podido consultar ahora el servicio del consorcio. Prueba otra vez en un rato.</p>
+    {% elif departures %}
+    <ul class="list" role="list">
+      {% for d, r in departures %}
+      <li><span class="departure">{% if r %}<a class="line-badge small" href="{% url 'route' r.id %}"{% if r.colour %} style="{{ r.badge_style }}"{% endif %}>{{ d.line }}</a>{% else %}<span class="line-badge small">{{ d.line }}</span>{% endif %} hacia {{ d.destination }}</span><strong class="free">{{ d.time }}</strong></li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">No sale ningún autobús en la próxima hora.</p>
+    {% endif %}
+    <p class="muted small">Horas de horario, no la posición real de los autobuses.</p>
+  </section>
+  <section>
+    <h2>Líneas que paran aquí</h2>
+    {% if routes %}
+    <ul class="list" role="list">
+      {% for r in routes %}<li><a href="{% url 'route' r.id %}"><span><span class="line-badge small"{% if r.colour %} style="{{ r.badge_style }}"{% endif %}>{{ r.code }}</span> {{ r.name }}</span></a></li>{% endfor %}
+    </ul>
+    {% else %}
+    <p class="muted">Ninguna línea del fichero pasa por esta parada.</p>
+    {% endif %}
+    {% if nearby %}
+    <h2>Paradas al lado</h2>
+    <ul class="list" role="list">
+      {% for s in nearby %}<li><a href="{% url 'stop' s.id %}">{{ s.name }}</a><span class="muted small">{{ s.lines }} línea{{ s.lines|pluralize }}</span></li>{% endfor %}
+    </ul>
+    {% endif %}
+  </section>
+</div>
+<div id="map" class="map" aria-label="Mapa de la parada" role="region"></div>{{ markers|json_script:"markers" }}
+<p class="muted small">Fuente: información proporcionada por el <a href="https://api.ctan.es/">Portal de Datos Abiertos de la Red de Consorcios de Transporte de Andalucía</a>.</p>
+{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/map.js' %}"></script>{% endblock %}

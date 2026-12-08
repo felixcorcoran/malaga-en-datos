@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Autobuses metropolitanos de Andalucía · Málaga en datos{% endblock %}
+{% block description %}Las líneas y paradas de los nueve consorcios de transporte metropolitano de Andalucía, con las próximas salidas de cada parada.{% endblock %}
+{% block content %}
+<h1>Autobuses metropolitanos de Andalucía</h1>
+<p class="lead">Las líneas que unen cada capital con los pueblos de alrededor, de los nueve consorcios de transporte metropolitano: recorrido, paradas, cuántos viajes hay un día laborable y qué sale en la próxima hora de cada parada.</p>
+{% if not areas %}
+<p class="muted">Todavía no se han cargado las líneas.</p>
+{% else %}
+<form class="filters" method="get" role="search">
+  <label>Buscar una parada <input type="search" name="q" value="{{ query }}" placeholder="Ej.: Muelle Heredia" minlength="3"></label>
+  <button class="button" type="submit">Buscar</button>
+</form>
+{% if query %}
+<section>
+  {% if found %}
+  <h2>Paradas con «{{ query }}»</h2>
+  <ul class="list" role="list">
+    {% for s in found %}<li><a href="{% url 'stop' s.id %}"><strong>{{ s.name }}</strong><span class="muted">{{ s.area.name }}</span></a></li>{% endfor %}
+  </ul>
+  {% if found|length == search_limit %}<p class="muted small">Solo se muestran las {{ search_limit }} primeras: escribe algo más concreto.</p>{% endif %}
+  {% elif query|length < 3 %}
+  <p class="muted">Escribe al menos tres letras.</p>
+  {% else %}
+  <p class="muted">Ninguna parada se llama así.</p>
+  {% endif %}
+</section>
+{% endif %}
+<div class="cards">
+  {% for a in areas %}
+  <a class="card" href="{% url 'area' a.slug %}">
+    <h2>{{ a.name }}</h2>
+    <p class="muted">{{ a.lines }} línea{{ a.lines|pluralize }} · {{ a.stop_count }} parada{{ a.stop_count|pluralize }}</p>
+  </a>
+  {% endfor %}
+</div>
+{% include "transporte/_source.html" %}
+{% endif %}
+{% endblock %}

@@ -41,6 +41,7 @@ INSTALLED_APPS = [
     "cerca",
     "gasto",
     "andalucia",
+    "transporte",
 ]
 
 MIDDLEWARE = [
@@ -141,6 +142,7 @@ CELERY_BEAT_SCHEDULE = {
     "import-places": {"task": "cerca.tasks.import_places", "schedule": 7 * 86400.0},
     "import-budgets": {"task": "gasto.tasks.import_budgets", "schedule": 7 * 86400.0},
     "import-accounts": {"task": "andalucia.tasks.import_accounts", "schedule": 30 * 86400.0},
+    "import-transport": {"task": "transporte.tasks.import_transport", "schedule": 7 * 86400.0},
     "prune-bus-positions": {"task": "movilidad.tasks.prune_bus_positions", "schedule": 86400.0},
 }
 
