@@ -15,6 +15,7 @@ El portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publica có
 
 - **Presupuestos:** en qué prevé gastar el Ayuntamiento cada año desde 2011, por áreas y tipo de gasto, de dónde sale el dinero y cómo cambia de un año a otro.
 - **Ayuntamientos de España:** lo que de verdad gastó cada ayuntamiento desde 2014, por habitante, qué parte de lo previsto llegó a gastar y cómo queda frente a los municipios de su tamaño en su comunidad; los andaluces, también por áreas y capítulos. Su salud financiera (ahorro neto, remanente de tesorería, préstamos pedidos y devueltos). También lo que cada uno aprobó gastar al empezar el año, ya con el presupuesto de 2026, frente a lo que acabó gastando. Datos del Ministerio de Hacienda (CONPREL).
+- **Avisos por RSS:** novedades de cuentas y presupuestos, las de cada ayuntamiento y los días que se llena cada aparcamiento, sin cuentas ni correos.
 - **Comparar ayuntamientos:** hasta cuatro municipios lado a lado, por habitante (los andaluces, área por área).
 - **Datos descargables y estado:** toda la historia guardada en CSV (`/datos/`) y una página que dice si cada fuente está al día (`/estado/`). Los importes se pueden ver descontando la inflación (IPC del INE).
 - **Cercanías ahora:** dónde está cada tren de Cercanías de Málaga, Sevilla y Cádiz y cuánto retraso lleva, con los datos en tiempo real de Renfe. Los consorcios de autobuses no publican posiciones, solo horarios.

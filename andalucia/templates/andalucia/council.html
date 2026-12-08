@@ -2,6 +2,7 @@
 {% load money compare %}
 {% block title %}Cuentas de {{ municipality.name }} en {{ year.year }} · Málaga en datos{% endblock %}
 {% block og_image %}{% url 'council_card' municipality.code %}{% endblock %}
+{% block head %}<link rel="alternate" type="application/rss+xml" title="{{ municipality.name }}: cuentas y presupuestos" href="{% url 'council_feed' municipality.code %}">{% endblock %}
 {% block description %}En qué gastó el Ayuntamiento de {{ municipality.name }} ({{ municipality.province.name }}) en {{ year.year }}, por habitante, comparado con municipios de su tamaño.{% endblock %}
 {% block content %}
 {% with a=detail.accounts %}
@@ -11,7 +12,7 @@
   {% for y in years %}<a href="?anio={{ y.year }}"{% if y.year == year.year %} aria-current="page"{% endif %}>{{ y.year }}</a>{% endfor %}
 </nav>
 <p class="lead">En {{ year.year }} el ayuntamiento gastó <strong>{{ a.spent|millions }}</strong>, <strong>{{ detail.per_person|millions }} por habitante</strong> ({{ a.population|thousands }} habitantes). Lo típico en {{ detail.region.name }} para municipios {{ detail.band.name }} fue {{ detail.typical_per_person|millions }} por habitante.</p>
-<p><a href="{% url 'compare' %}?m={{ municipality.code }}">Compararlo con otros municipios →</a></p>
+<p><a href="{% url 'compare' %}?m={{ municipality.code }}">Compararlo con otros municipios →</a> · <a href="{% url 'council_feed' municipality.code %}">Avisarme por RSS de sus cuentas nuevas</a></p>
 <p>Tenía previsto gastar {{ a.planned_spending|millions }} y llegó al <strong>{{ a.execution|percent:0 }}</strong>{% if detail.typical_execution is not None %} (lo típico en su tamaño: {{ detail.typical_execution|percent:0 }}){% endif %}. Ingresó {{ a.income|millions }}.</p>
 
 {% if detail.policies %}
