@@ -1,9 +1,11 @@
+from django.db.models import Max
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils import timezone
 
 from . import charts, queries
+from .forecast import forecast
 from .models import CarPark
 from .sources import MADRID
 
@@ -56,7 +58,16 @@ def car_park(request: HttpRequest, code: str) -> HttpResponse:
     car_park = get_object_or_404(CarPark, code=code.upper())
     today = timezone.now().astimezone(MADRID).date()
     day = queries.car_park_day(car_park, today)
-    now = next((c for c in queries.car_parks_now().rows if c.car_park.code == car_park.code), None)
+    snapshot = queries.car_parks_now()
+    now = next((c for c in snapshot.rows if c.car_park.code == car_park.code), None)
+    local_now = timezone.now().astimezone(MADRID)
+    most = car_park.readings.aggregate(most=Max("free_spaces"))["most"]
+    coming = forecast(
+        day.typical,
+        local_now.hour + local_now.minute / 60,
+        now.free_spaces if now and not snapshot.stale else None,
+        most,
+    )
     return render(
         request,
         "movilidad/car_park.html",
@@ -66,6 +77,7 @@ def car_park(request: HttpRequest, code: str) -> HttpResponse:
             "day": day,
             "today": today,
             "chart": charts.day_chart(day.today, day.typical),
+            "forecast": coming,
         },
     )
 

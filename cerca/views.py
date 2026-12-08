@@ -3,6 +3,7 @@ from django.shortcuts import render
 from django.urls import reverse
 
 from movilidad import queries
+from transporte.queries import stops_near
 
 from .models import Place
 from .nearby import distance_m, in_malaga, nearby
@@ -62,6 +63,7 @@ def near(request: HttpRequest) -> HttpResponse:
             key=lambda pair: pair[0],
         )[:3]
     ]
+    metro_stops = stops_near(lat, lon)
     name = next((n for n, la, lo in NEIGHBOURHOODS if (la, lo) == (lat, lon)), None)
     markers = [{"lat": lat, "lon": lon, "label": name or "Tu punto", "you": True}] + [
         {
@@ -80,6 +82,7 @@ def near(request: HttpRequest) -> HttpResponse:
         "place_name": name,
         "layers": layers,
         "car_parks": car_parks,
+        "metro_stops": metro_stops,
         "markers": markers,
     }
     return render(request, "cerca/near.html", context)

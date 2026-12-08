@@ -10,4 +10,18 @@
 {% endif %}
 <h2>Plazas libres hoy, {{ today|date:"l j \d\e F" }}</h2>
 {% with title="Plazas libres a lo largo del día" %}{% include "movilidad/_day_chart.html" %}{% endwith %}
+
+<section>
+  <h2>Las próximas horas</h2>
+  {% if forecast %}
+  <ul class="list forecast" role="list">
+    {% for f in forecast %}<li><span>A las {{ f.hour }}:30</span><span class="free">{% if f.free_spaces == 0 %}Lleno, probablemente{% else %}unas {{ f.free_spaces }} <small>plazas libres</small>{% endif %}</span></li>{% endfor %}
+  </ul>
+  <p class="muted small">Previsión: lo normal para un {{ today|date:"l" }} a esa hora, corregido por cómo está ahora respecto a lo normal. Con {{ day.weeks_of_history }} semana{{ day.weeks_of_history|pluralize }} de historia{% if day.weeks_of_history < 4 %}, todavía es poco fiable{% endif %}.</p>
+  {% elif day.weeks_of_history == 0 %}
+  <p class="muted">Cuando haya al menos una semana de datos, aquí saldrá una previsión para las próximas horas.</p>
+  {% else %}
+  <p class="muted">No hay previsión para lo que queda de hoy.</p>
+  {% endif %}
+</section>
 {% endblock %}
