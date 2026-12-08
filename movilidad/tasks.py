@@ -1,0 +1,20 @@
+"""Celery tasks: the same collection the scheduled job runs, on a worker."""
+
+from celery import shared_task
+
+from . import collect
+
+
+@shared_task
+def collect_car_parks() -> str:
+    return collect.collect_car_parks().status
+
+
+@shared_task
+def collect_buses() -> str:
+    return collect.collect_buses().status
+
+
+@shared_task
+def prune_bus_positions() -> int:
+    return collect.prune_bus_positions()

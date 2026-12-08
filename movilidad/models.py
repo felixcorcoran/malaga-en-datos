@@ -1,0 +1,96 @@
+"""What is collected from Málaga's open data, every few minutes.
+
+The city publishes only the current state, so the history here is the app's
+own. A reading is unique per source timestamp, so collecting twice in the same
+window stores nothing new.
+"""
+
+from django.db import models
+
+
+class CarPark(models.Model):
+    """A municipal public car park. The city's catalogue does not list every one."""
+
+    code = models.CharField(primary_key=True, max_length=8)
+    name = models.CharField(max_length=120, blank=True)
+    address = models.CharField(max_length=200, blank=True)
+    latitude = models.FloatField(null=True, blank=True)
+    longitude = models.FloatField(null=True, blank=True)
+    in_catalogue = models.BooleanField(
+        default=False, help_text="Listed in the city's catalogue of car parks."
+    )
+
+    class Meta:
+        ordering = ["name", "code"]
+
+    def __str__(self) -> str:
+        return self.name or self.code
+
+
+class CarParkReading(models.Model):
+    car_park = models.ForeignKey(CarPark, on_delete=models.CASCADE, related_name="readings")
+    observed_at = models.DateTimeField(help_text="When the city published it, not when we read it.")
+    free_spaces = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["car_park", "observed_at"], name="one_reading_per_time"
+            ),
+        ]
+        indexes = [models.Index(fields=["observed_at"])]
+
+    def __str__(self) -> str:
+        return f"{self.car_park_id} {self.observed_at:%Y-%m-%d %H:%M} {self.free_spaces}"
+
+
+class BusPosition(models.Model):
+    """Where an EMT bus was. Many rows: kept for BUS_POSITIONS_KEEP_DAYS, then pruned."""
+
+    bus = models.CharField(max_length=10)
+    line = models.CharField(max_length=10)
+    direction = models.PositiveSmallIntegerField()
+    latitude = models.FloatField()
+    longitude = models.FloatField()
+    last_stop = models.CharField(max_length=10, blank=True)
+    observed_at = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["bus", "observed_at"], name="one_position_per_time"),
+        ]
+        indexes = [
+            models.Index(fields=["observed_at"]),
+            models.Index(fields=["line", "observed_at"]),
+        ]
+
+    def __str__(self) -> str:
+        return f"bus {self.bus} line {self.line} {self.observed_at:%Y-%m-%d %H:%M}"
+
+
+class CollectionRun(models.Model):
+    """One attempt to collect a source: what it found, or why it failed."""
+
+    class Source(models.TextChoices):
+        CAR_PARKS = "car_parks"
+        BUSES = "buses"
+
+    class Status(models.TextChoices):
+        STORED = "stored", "new data stored"
+        UNCHANGED = "unchanged", "the source had not changed"
+        FAILED = "failed"
+
+    source = models.CharField(max_length=20, choices=Source)
+    started_at = models.DateTimeField(auto_now_add=True)
+    status = models.CharField(max_length=10, choices=Status)
+    observed_at = models.DateTimeField(null=True, blank=True)
+    rows = models.PositiveIntegerField(default=0)
+    skipped = models.PositiveIntegerField(default=0, help_text="Rows that did not parse.")
+    error = models.TextField(blank=True)
+
+    class Meta:
+        ordering = ["-started_at"]
+        indexes = [models.Index(fields=["source", "-started_at"])]
+
+    def __str__(self) -> str:
+        return f"{self.source} {self.started_at:%Y-%m-%d %H:%M} {self.status}"

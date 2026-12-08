@@ -1,0 +1,79 @@
+# Málaga en datos
+
+Málaga City Council's open data, kept over time and explained.
+
+The portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publishes how the city is *right now*: free spaces in each municipal car park, where each EMT bus is. It keeps no past. This project collects it every 5 minutes, so it can answer what the portal cannot: when does the Cervantes car park fill up on a Saturday? How many line 1 buses are out at 8 in the morning?
+
+[Español](README.md)
+
+## Status
+
+**Phase 1 (this one):** collection. Car parks and buses, every 5 minutes, with every attempt recorded.
+
+Next:
+
+- **Getting around**: car park occupancy by hour and weekday, buses per line.
+- **Near you**: what is around a point on the map (GeoDjango and PostGIS).
+- **Where the council spends**: contracts and budgets.
+- **Day to day**: the rest of the datasets worth showing.
+
+## How it works
+
+```
+datosabiertos.malaga.eu ──(every 5 min)──▶ manage.py collect ──▶ Postgres
+                                           (Celery beat locally,
+                                            GitHub Actions in production)
+```
+
+- `movilidad/sources.py` reads the portal's CSV files. Parsing is pure and tested against real copies of the files.
+- `movilidad/collect.py` stores the readings. Collecting the same file twice stores nothing new: each reading is unique by the time the council published it.
+- Every attempt is kept in the `CollectionRun` table (stored, unchanged or failed), so gaps show.
+- Raw bus positions are deleted after 30 days, to fit Neon's free plan.
+
+More in [docs/diseno.md](docs/diseno.md) and the [decision records](docs/decisiones/) (in Spanish).
+
+## Running locally
+
+With Docker:
+
+```sh
+docker compose up --build
+```
+
+This starts Django on http://localhost:8000, Postgres with PostGIS (port 5433), Redis, a Celery worker and Celery beat, which collects every 5 minutes. The admin is at `/admin` (create a user with `docker compose exec web python manage.py createsuperuser`).
+
+Without Docker, with [uv](https://docs.astral.sh/uv/) and your own Postgres:
+
+```sh
+cp .env.example .env
+uv sync
+uv run python manage.py migrate
+uv run python manage.py collect            # car parks and buses
+uv run python manage.py collect buses      # buses only
+uv run python manage.py collect --prune    # and delete old positions
+```
+
+`collect` exits with an error if any source fails, so a scheduled job shows red.
+
+## Tests
+
+```sh
+DJANGO_DEBUG=true uv run pytest
+uv run ruff check && uv run ruff format --check && uv run mypy .
+```
+
+The tests use a fake server with copies of the real files; they never call the portal.
+
+## Production
+
+Collection runs on GitHub Actions ([`collect.yml`](.github/workflows/collect.yml)) every 5 minutes and writes to Neon. To turn it on:
+
+1. Create a [Neon](https://neon.tech) project (free plan, no card) and copy its connection string.
+2. In the repository, *Settings → Secrets and variables → Actions*: add the `DATABASE_URL` secret and the `COLLECT_ENABLED` variable set to `true`.
+3. The repository must be public for unlimited Actions minutes.
+
+## Data and licence
+
+Data: © Ayuntamiento de Málaga, [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+Code: [MIT](LICENSE).
