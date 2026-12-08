@@ -66,6 +66,8 @@ Las pruebas usan un servidor falso con copias de los ficheros reales; no llaman 
 
 ## Producción
 
+La web se publica en [Vercel](https://vercel.com) ([decisión 0007](docs/decisiones/0007-web-en-vercel.md)). Para publicarla: *Add New → Project*, importa este repositorio, y añade las variables `DJANGO_SECRET_KEY` (una cadena larga aleatoria) y `DATABASE_URL` (la conexión de Neon **con** *pooling*). Vercel detecta Django y hace el resto.
+
 La recogida corre en GitHub Actions ([`collect.yml`](.github/workflows/collect.yml)) cada 5 minutos y escribe en Neon. Para activarla:
 
 1. Crea un proyecto en [Neon](https://neon.tech) (plan gratuito, sin tarjeta) y copia la cadena de conexión.

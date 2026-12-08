@@ -66,6 +66,8 @@ The tests use a fake server with copies of the real files; they never call the p
 
 ## Production
 
+The site is published on [Vercel](https://vercel.com) ([decision 0007](docs/decisiones/0007-web-en-vercel.md)). To publish it: *Add New → Project*, import this repository, and add the variables `DJANGO_SECRET_KEY` (a long random string) and `DATABASE_URL` (the Neon connection **with** pooling). Vercel detects Django and does the rest.
+
 Collection runs on GitHub Actions ([`collect.yml`](.github/workflows/collect.yml)) every 5 minutes and writes to Neon. To turn it on:
 
 1. Create a [Neon](https://neon.tech) project (free plan, no card) and copy its connection string.

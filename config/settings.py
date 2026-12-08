@@ -20,6 +20,13 @@ if not SECRET_KEY:
     SECRET_KEY = "local-only-not-a-secret"
 
 ALLOWED_HOSTS = [h for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "").split(",") if h]
+# On Vercel, the deployment's own domains (set by Vercel at build and run time).
+VERCEL_HOSTS = [
+    os.environ[name]
+    for name in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL")
+    if os.environ.get(name)
+]
+ALLOWED_HOSTS += VERCEL_HOSTS
 if DEBUG:
     ALLOWED_HOSTS += ["localhost", "127.0.0.1"]
 
@@ -100,7 +107,7 @@ STORAGES = {
 
 CSRF_TRUSTED_ORIGINS = [
     o for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",") if o
-]
+] + [f"https://{host}" for host in VERCEL_HOSTS]
 if not DEBUG:
     # Behind the host's HTTPS proxy.
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
