@@ -17,6 +17,7 @@ El portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publica có
 - **Andalucía:** lo que de verdad gastó cada ayuntamiento andaluz desde 2014, por habitante y por áreas, qué parte de lo previsto llegó a gastar y cómo queda frente a los municipios de su tamaño. Su salud financiera (ahorro neto, remanente de tesorería, préstamos pedidos y devueltos). También lo que cada uno aprobó gastar al empezar el año, ya con el presupuesto de 2026, frente a lo que acabó gastando. Datos del Ministerio de Hacienda (CONPREL).
 - **Comparar ayuntamientos:** hasta cuatro municipios andaluces lado a lado, área por área, por habitante.
 - **Datos descargables y estado:** toda la historia guardada en CSV (`/datos/`) y una página que dice si cada fuente está al día (`/estado/`). Los importes se pueden ver descontando la inflación (IPC del INE).
+- **Imágenes para compartir:** cada ayuntamiento y cada aparcamiento tienen su propia vista previa con la cifra principal cuando se comparte el enlace.
 - **Bus metropolitano:** las líneas y paradas de los nueve consorcios de transporte metropolitano de Andalucía, con su recorrido, cuántos viajes hacen un día laborable y qué sale en la próxima hora de cada parada.
 
 Después vendrán:

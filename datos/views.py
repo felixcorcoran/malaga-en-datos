@@ -5,11 +5,16 @@ from typing import Any
 from django.http import Http404, HttpRequest, HttpResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
+from django.utils.formats import date_format
 
-from andalucia.models import AccountsYear
+from andalucia import queries as andalucia_queries
+from andalucia.models import AccountsYear, Municipality
+from gasto.templatetags.money import millions
+from movilidad import queries as movilidad_queries
 from movilidad.models import CarPark
+from movilidad.sources import MADRID
 
-from . import exports, status
+from . import cards, exports, status
 
 
 def robots(request: HttpRequest) -> HttpResponse:
@@ -86,3 +91,63 @@ def accounts_csv(request: HttpRequest, year: int) -> StreamingHttpResponse:
     chosen = get_object_or_404(AccountsYear, year=year)
     rows = exports.accounts_rows(chosen)
     return _csv(rows, f"cuentas-ayuntamientos-andalucia-{year}.csv", year < date.today().year - 1)
+
+
+# Share images change at most daily: let browsers and platforms keep them a day.
+CARD_CACHE = "public, max-age=86400"
+
+
+def _png(card: cards.Card) -> HttpResponse:
+    response = HttpResponse(cards.render(card), content_type="image/png")
+    response["Cache-Control"] = CARD_CACHE
+    return response
+
+
+def site_card(request: HttpRequest) -> HttpResponse:
+    return _png(
+        cards.Card(
+            kicker="Datos abiertos, guardados y explicados",
+            title="Aparcamientos, autobuses y cuentas",
+            note="Málaga y los 785 ayuntamientos de Andalucía",
+        )
+    )
+
+
+def council_card(request: HttpRequest, code: str) -> HttpResponse:
+    municipality = get_object_or_404(Municipality.objects.select_related("province"), code=code)
+    year = (
+        AccountsYear.objects.filter(accounts__municipality=municipality, accounts__population__gt=0)
+        .order_by("-year")
+        .first()
+    )
+    detail = andalucia_queries.detail(municipality, year) if year else None
+    if detail is None:
+        raise Http404("No accounts for this council")
+    typical = detail.typical_per_person
+    return _png(
+        cards.Card(
+            kicker=f"{municipality.province.name} · cuentas de {detail.accounts.year_id}",
+            title=municipality.name,
+            figure=millions(detail.per_person),
+            figure_label="gastados por habitante",
+            note=f"Lo típico en municipios {detail.band.name}: {millions(typical)}"
+            if typical is not None
+            else "",
+        )
+    )
+
+
+def car_park_card(request: HttpRequest, code: str) -> HttpResponse:
+    car_park = get_object_or_404(CarPark, code=code.upper())
+    today = timezone.now().astimezone(MADRID).date()
+    day = movilidad_queries.car_park_day(car_park, today)
+    weekday = date_format(today, "l")
+    return _png(
+        cards.Card(
+            kicker="Aparcamiento municipal · plazas libres",
+            title=car_park.label,
+            curve=[p.value for p in day.typical],
+            curve_label=f"Plazas libres en un {weekday} normal, de 0 a 24 h" if day.typical else "",
+            note="" if day.typical else "Plazas libres ahora y a cada hora de un día normal",
+        )
+    )
