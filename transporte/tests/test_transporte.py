@@ -13,6 +13,7 @@ from django.test import Client
 from transporte import gtfs, live
 from transporte.importer import import_feed
 from transporte.models import Route, RouteStop, Stop
+from transporte.queries import stops_near
 
 # A tiny feed in the shape of the real one (header quirks included): one
 # Málaga line with two directions, one Sevilla line, a stop with a broken point.
@@ -218,3 +219,13 @@ def test_pages(client: Client, monkeypatch: pytest.MonkeyPatch) -> None:
     assert client.get("/transporte/linea/9_9/").status_code == 404
     assert client.get("/transporte/parada/9_9/").status_code == 404
     assert client.get("/transporte/nada/").status_code == 404
+
+
+@pytest.mark.django_db
+def test_stops_near_a_point_with_their_lines() -> None:
+    import_feed(_api(feed_zip()), today=date(2026, 12, 8))
+    assert [n.stop.id for n in stops_near(36.7162, -4.4204)] == ["4_149"]
+    near = stops_near(36.7162, -4.4204, radius_m=1500)
+    assert [n.stop.id for n in near] == ["4_149", "4_150"]
+    assert near[0].metres == 0 and [r.id for r in near[0].routes] == ["4_1"]
+    assert stops_near(37.9, -3.0) == []

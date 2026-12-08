@@ -50,6 +50,23 @@
       {% endif %}
     </section>
     {% endfor %}
+    {% if metro_stops %}
+    <section>
+      <h2>Bus metropolitano</h2>
+      <ul class="list" role="list">
+        {% for n in metro_stops %}
+        <li>
+          <div class="place">
+            <a class="name" href="{% url 'stop' n.stop.id %}">{{ n.stop.name }}</a>
+            <span class="line-list">{% for r in n.routes|slice:":8" %}<a class="line-badge small" href="{% url 'route' r.id %}"{% if r.colour %} style="{{ r.badge_style }}"{% endif %}>{{ r.code }}</a>{% endfor %}{% if n.routes|length > 8 %} <span class="muted">y {{ n.routes|length|add:"-8" }} más</span>{% endif %}</span>
+          </div>
+          <span class="distance">{{ n.metres }} m</span>
+        </li>
+        {% endfor %}
+      </ul>
+      <p class="muted small">Toca una parada para ver qué sale en la próxima hora.</p>
+    </section>
+    {% endif %}
     <section>
       <h2>Aparcamientos municipales más cercanos</h2>
       <ul class="list" role="list">
