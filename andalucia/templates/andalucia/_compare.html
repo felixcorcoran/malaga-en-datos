@@ -1,0 +1,10 @@
+{% load money compare %}
+<ul class="bars compare" role="list">
+  {% for line in lines %}
+  <li>
+    <div class="bar-label"><span class="name">{{ line.name }}</span>{% if show_planned and line.planned %}<span class="muted">{{ line.amount|millions }} de {{ line.planned|millions }} previstos ({{ line.execution|percent:0 }})</span>{% else %}<span class="muted">{{ line.amount|millions }}</span>{% endif %}</div>
+    <div class="bar-figures"><span class="amount">{{ line.per_person|millions }}</span><span class="muted" title="Mediana de los municipios {{ detail.band.name }}">típico: {{ line.typical|millions }}</span></div>
+    <div class="bar" aria-hidden="true"><span style="width: {{ line.per_person|share_of:detail.largest }}%"></span>{% if line.typical is not None %}<i style="left: {{ line.typical|share_of:detail.largest }}%"></i>{% endif %}</div>
+  </li>
+  {% endfor %}
+</ul>

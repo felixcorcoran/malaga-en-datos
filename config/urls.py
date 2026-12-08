@@ -6,4 +6,5 @@ urlpatterns = [
     path("", include("movilidad.urls")),
     path("", include("cerca.urls")),
     path("", include("gasto.urls")),
+    path("", include("andalucia.urls")),
 ]

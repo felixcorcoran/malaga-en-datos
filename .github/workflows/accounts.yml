@@ -1,0 +1,52 @@
+name: Andalusian accounts
+
+# Once a month, import the settled budgets of Andalusian councils from the
+# Ministry of Finance (CONPREL). Recent years fill in as councils report late,
+# so the two most recent years are imported again each time. To load every
+# year from 2014 the first time, run it by hand with years set to "all"
+# (about an hour: each year is a ~55 MB download read with mdb-export).
+on:
+  schedule:
+    - cron: "41 3 9 * *"
+  workflow_dispatch:
+    inputs:
+      years:
+        description: 'Years separated by spaces, "all", or empty for the two most recent'
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: accounts
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    if: ${{ vars.COLLECT_ENABLED == 'true' }}
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      YEARS: ${{ inputs.years }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends mdbtools
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - run: uv sync --locked --no-dev
+      - run: echo "DJANGO_SECRET_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
+      - run: uv run python manage.py migrate --no-input
+      - name: Import
+        run: |
+          if [ "$YEARS" = "all" ]; then
+            uv run python manage.py import_accounts --all
+          elif [ -n "$YEARS" ]; then
+            # Only digits and spaces reach the command.
+            case "$YEARS" in *[!0-9\ ]*) echo "years must be numbers" >&2; exit 2;; esac
+            uv run python manage.py import_accounts $YEARS
+          else
+            uv run python manage.py import_accounts
+          fi

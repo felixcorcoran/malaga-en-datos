@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% load money compare %}
+{% block title %}Cuentas de los ayuntamientos de Andalucía{% if year %} en {{ year.year }}{% endif %} · Málaga en datos{% endblock %}
+{% block description %}Cuánto gasta cada ayuntamiento andaluz por habitante y cuánto de lo previsto llega a gastar, con datos del Ministerio de Hacienda.{% endblock %}
+{% block content %}
+<h1>Ayuntamientos de Andalucía</h1>
+{% if not years %}
+<p class="muted">Todavía no se han cargado las cuentas de los ayuntamientos.</p>
+{% else %}
+<p class="lead">Lo que de verdad gastó cada ayuntamiento en {{ year.year }}, por habitante, y qué parte de su presupuesto llegó a gastar. {{ year.councils }} ayuntamientos andaluces han enviado sus cuentas de ese año al Ministerio de Hacienda.</p>
+<nav class="chips" aria-label="Año">
+  {% for y in years %}<a href="?anio={{ y.year }}"{% if y.year == year.year %} aria-current="page"{% endif %}>{{ y.year }}</a>{% endfor %}
+</nav>
+
+<section>
+  <h2>Por provincias</h2>
+  <div class="table-scroll">
+  <table class="data">
+    <thead><tr><th scope="col">Provincia</th><th scope="col" class="num">Ayuntamientos</th><th scope="col" class="num">Gasto por habitante</th><th scope="col" class="num">Mediana de sus municipios</th></tr></thead>
+    <tbody>
+      {% for p in summaries %}
+      <tr><th scope="row"><a href="?anio={{ year.year }}&amp;provincia={{ p.code }}">{{ p.name }}</a></th><td class="num">{{ p.councils }}</td><td class="num">{{ p.per_person|millions }}</td><td class="num">{{ p.typical_per_person|millions }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted small">El gasto por habitante de la provincia suma todos sus ayuntamientos; la mediana es la del municipio típico, sin que pesen más las ciudades grandes.</p>
+</section>
+
+<section>
+  <h2>Municipio a municipio</h2>
+  <form class="filters" method="get">
+    <input type="hidden" name="anio" value="{{ year.year }}">
+    <label>Nombre <input type="search" name="q" value="{{ query }}" placeholder="Ej.: Ronda"></label>
+    <label>Provincia
+      <select name="provincia">
+        <option value="">Todas</option>
+        {% for p in provinces %}<option value="{{ p.code }}"{% if p.code == province %} selected{% endif %}>{{ p.name }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Tamaño
+      <select name="tamano">
+        <option value="">Todos</option>
+        {% for b in bands %}<option value="{{ b.slug }}"{% if b == band %} selected{% endif %}>{{ b.name|capfirst }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Ordenar por
+      <select name="orden">
+        <option value="nombre"{% if order == "nombre" %} selected{% endif %}>Nombre</option>
+        <option value="habitantes"{% if order == "habitantes" %} selected{% endif %}>Habitantes</option>
+        <option value="gasto"{% if order == "gasto" %} selected{% endif %}>Gasto por habitante</option>
+        <option value="ejecucion"{% if order == "ejecucion" %} selected{% endif %}>Parte gastada de lo previsto</option>
+      </select>
+    </label>
+    <button class="button" type="submit">Ver</button>
+    {% if filtered %}<a href="?anio={{ year.year }}">Quitar filtros</a>{% endif %}
+  </form>
+  {% if rows %}
+  <div class="table-scroll">
+  <table class="data">
+    <thead><tr><th scope="col">Municipio</th><th scope="col">Provincia</th><th scope="col" class="num">Habitantes</th><th scope="col" class="num">Gastado</th><th scope="col" class="num">Por habitante</th><th scope="col" class="num">De lo previsto</th></tr></thead>
+    <tbody>
+      {% for a in rows %}
+      <tr>
+        <th scope="row"><a href="{% url 'council' a.municipality.code %}?anio={{ year.year }}">{{ a.municipality.name }}</a></th>
+        <td>{{ a.municipality.province.name }}</td>
+        <td class="num">{{ a.population|thousands }}</td>
+        <td class="num">{{ a.spent|millions }}</td>
+        <td class="num">{{ a.per_person|millions }}</td>
+        <td class="num">{{ a.execution|percent:0 }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% if filtered %}<p class="muted small">{{ total }} municipio{{ total|pluralize }}.</p>{% else %}<p class="muted small">Los {{ rows|length }} primeros de {{ total }}. Elige una provincia, un tamaño o busca un nombre para ver el resto.</p>{% endif %}
+  {% else %}
+  <p class="muted">Ningún municipio coincide con esa búsqueda.</p>
+  {% endif %}
+</section>
+
+<section class="prose">
+  <h2>Cómo leerlo</h2>
+  <ul>
+    <li><strong>Gastado</strong> son las obligaciones reconocidas: lo que el ayuntamiento se comprometió a pagar ese año porque el servicio u obra ya se hizo. <strong>De lo previsto</strong> compara eso con el presupuesto definitivo, que incluye las modificaciones del año.</li>
+    <li>Cuenta el ayuntamiento junto con sus organismos autónomos, sin las transferencias entre ellos. No incluye las empresas municipales.</li>
+    <li>Los pueblos muy pequeños suelen salir con más gasto por habitante: tienen gastos fijos y a menudo reciben obras pagadas por la Diputación o la Junta. Compara cada municipio con otros de su tamaño.</li>
+    <li>Los años recientes se completan poco a poco: no todos los ayuntamientos envían sus cuentas a tiempo.</li>
+    <li>Fuente: <a href="https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL">CONPREL, Ministerio de Hacienda</a> (liquidaciones de presupuestos de las entidades locales). Población: padrón que figura en el mismo fichero.</li>
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,78 @@
+from django.http import Http404, HttpRequest, HttpResponse
+from django.shortcuts import get_object_or_404, render
+
+from . import queries
+from .models import AccountsYear, Municipality, Province
+
+# With no filter, the list shows only this many: all 700 make a very long page.
+SHORT_LIST = 30
+
+
+def _year(request: HttpRequest, years: list[AccountsYear]) -> AccountsYear:
+    asked = request.GET.get("anio")
+    if not asked:
+        return years[0]
+    try:
+        return next(y for y in years if y.year == int(asked))
+    except (ValueError, StopIteration):
+        raise Http404("No accounts for that year") from None
+
+
+def councils(request: HttpRequest) -> HttpResponse:
+    years = queries.years()
+    if not years:
+        return render(request, "andalucia/councils.html", {"years": []})
+    year = _year(request, years)
+    province = request.GET.get("provincia", "")
+    band = queries.band_by_slug(request.GET.get("tamano", ""))
+    query = request.GET.get("q", "").strip()[:60]
+    order = request.GET.get("orden", "nombre")
+    if order not in queries.ORDERS:
+        order = "nombre"
+    filtered = bool(province or band or query)
+    if not filtered and "orden" not in request.GET:
+        order = "habitantes"
+    rows = queries.listing(year, province, band, query, order)
+    total = rows.count()
+    if not filtered:
+        rows = rows[:SHORT_LIST]
+    return render(
+        request,
+        "andalucia/councils.html",
+        {
+            "years": years,
+            "year": year,
+            "provinces": Province.objects.all(),
+            "summaries": queries.provinces(year),
+            "bands": queries.BANDS,
+            "province": province,
+            "band": band,
+            "query": query,
+            "order": order,
+            "rows": rows,
+            "filtered": filtered,
+            "total": total,
+        },
+    )
+
+
+def council(request: HttpRequest, code: str) -> HttpResponse:
+    municipality = get_object_or_404(Municipality.objects.select_related("province"), code=code)
+    years = list(
+        AccountsYear.objects.filter(
+            accounts__municipality=municipality, accounts__population__gt=0
+        ).order_by("-year")
+    )
+    if not years:
+        raise Http404("No accounts for this council")
+    year = _year(request, years)
+    return render(
+        request,
+        "andalucia/council.html",
+        {
+            "municipality": municipality,
+            "years": years,
+            "year": year,
+            "detail": queries.detail(municipality, year),
+        },
+    )
