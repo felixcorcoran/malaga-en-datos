@@ -136,7 +136,13 @@ class Places:
 
 def _read_places(table: Table) -> Places:
     regions = conprel.read_regions(table("tb_CCAA"))
-    provinces = conprel.read_provinces(table("tb_Provincias"))
+    try:
+        provinces = conprel.read_provinces(table("tb_Provincias"))
+    except conprel.MissingTableError:
+        # Some files leave the table out; provinces do not change, so use the stored ones.
+        provinces = [
+            conprel.Province(p.code, p.name, p.region_id) for p in Province.objects.order_by("code")
+        ]
     if not regions or not provinces:
         raise ValueError("no regions or provinces in the file")
     councils = conprel.read_councils(table("tb_inventario"), (p.code for p in provinces))

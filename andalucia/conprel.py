@@ -273,6 +273,10 @@ def unzip_database(archive: Path, into: Path) -> Path:
         return target
 
 
+class MissingTableError(LookupError):
+    """The file has no such table: Presupuestos 2018 comes without tb_Provincias."""
+
+
 def export_table(database: Path, table: str) -> Iterator[Row]:
     """Stream a table with mdb-export (package mdbtools), row by row."""
     with subprocess.Popen(
@@ -284,4 +288,6 @@ def export_table(database: Path, table: str) -> Iterator[Row]:
         yield from csv.DictReader(io.TextIOWrapper(process.stdout, encoding="utf-8"))
         problem = process.stderr.read().decode(errors="replace") if process.stderr else ""
         if process.wait() != 0:
+            if "does not exist" in problem:
+                raise MissingTableError(table)
             raise RuntimeError(f"mdb-export {table} failed: {problem.strip()}")
