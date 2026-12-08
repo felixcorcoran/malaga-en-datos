@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import BusPosition, CarPark, CarParkReading, CollectionRun
+from .models import BusLineHour, BusPosition, CarPark, CarParkReading, CollectionRun
 
 
 @admin.register(CarPark)
@@ -26,3 +26,10 @@ class BusPositionAdmin(admin.ModelAdmin):
 class CollectionRunAdmin(admin.ModelAdmin):
     list_display = ["source", "started_at", "status", "rows", "skipped", "observed_at"]
     list_filter = ["source", "status"]
+
+
+@admin.register(BusLineHour)
+class BusLineHourAdmin(admin.ModelAdmin):
+    list_display = ["line", "hour", "buses", "samples"]
+    list_filter = ["line"]
+    date_hierarchy = "hour"

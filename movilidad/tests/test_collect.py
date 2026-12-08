@@ -1,7 +1,7 @@
 """Collecting against a fake server that serves the recorded files."""
 
 from collections.abc import Callable
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import httpx
@@ -10,7 +10,7 @@ from django.core.management import CommandError, call_command
 from django.utils import timezone
 
 from movilidad import collect, sources
-from movilidad.models import BusPosition, CarPark, CarParkReading, CollectionRun
+from movilidad.models import BusLineHour, BusPosition, CarPark, CarParkReading, CollectionRun
 
 DATA = Path(__file__).parent / "data"
 FILES = {
@@ -129,3 +129,52 @@ def test_the_command_fails_when_a_source_fails(monkeypatch: pytest.MonkeyPatch) 
 def test_the_command_rejects_unknown_sources() -> None:
     with pytest.raises(CommandError, match="Unknown source"):
         call_command("collect", "trains")
+
+
+def _position(bus: str, line: str, at: str) -> BusPosition:
+    return BusPosition(
+        bus=bus,
+        line=line,
+        direction=1,
+        latitude=36.72,
+        longitude=-4.42,
+        observed_at=datetime.fromisoformat(at),
+    )
+
+
+def test_buses_are_counted_per_line_and_finished_hour() -> None:
+    BusPosition.objects.bulk_create(
+        [
+            _position("1", "1", "2026-12-08T08:00:00+00:00"),
+            _position("1", "1", "2026-12-08T08:05:00+00:00"),
+            _position("2", "1", "2026-12-08T08:55:00+00:00"),
+            _position("3", "C1", "2026-12-08T08:30:00+00:00"),
+            _position("1", "1", "2026-12-08T09:00:00+00:00"),
+            # The current hour is not finished, so it waits.
+            _position("1", "1", "2026-12-08T10:10:00+00:00"),
+        ]
+    )
+    now = datetime.fromisoformat("2026-12-08T10:20:00+00:00")
+    assert collect.summarise_bus_hours(now) == 3
+    summary = {(s.line, s.hour.hour): (s.buses, s.samples) for s in BusLineHour.objects.all()}
+    assert summary == {("1", 8): (2, 3), ("C1", 8): (1, 1), ("1", 9): (1, 1)}
+
+
+def test_a_late_position_updates_the_last_summarised_hour() -> None:
+    BusPosition.objects.bulk_create([_position("1", "1", "2026-12-08T09:00:00+00:00")])
+    now = datetime.fromisoformat("2026-12-08T10:20:00+00:00")
+    collect.summarise_bus_hours(now)
+    BusPosition.objects.bulk_create([_position("2", "1", "2026-12-08T09:59:00+00:00")])
+    collect.summarise_bus_hours(now)
+    assert BusLineHour.objects.get(line="1").buses == 2
+
+
+def test_positions_are_summarised_before_they_are_pruned(settings) -> None:  # type: ignore[no-untyped-def]
+    settings.BUS_POSITIONS_KEEP_DAYS = 30
+    old = timezone.now() - timedelta(days=40)
+    BusPosition.objects.create(
+        bus="1", line="1", direction=1, latitude=36.72, longitude=-4.42, observed_at=old
+    )
+    collect.prune_bus_positions()
+    assert not BusPosition.objects.exists()
+    assert BusLineHour.objects.get(line="1").buses == 1

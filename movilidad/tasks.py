@@ -18,3 +18,8 @@ def collect_buses() -> str:
 @shared_task
 def prune_bus_positions() -> int:
     return collect.prune_bus_positions()
+
+
+@shared_task
+def summarise_bus_hours() -> int:
+    return collect.summarise_bus_hours()

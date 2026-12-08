@@ -68,6 +68,24 @@ class BusPosition(models.Model):
         return f"bus {self.bus} line {self.line} {self.observed_at:%Y-%m-%d %H:%M}"
 
 
+class BusLineHour(models.Model):
+    """How many buses of a line ran in an hour. Kept for good; raw positions are not."""
+
+    line = models.CharField(max_length=10)
+    hour = models.DateTimeField(help_text="Start of the hour.")
+    buses = models.PositiveSmallIntegerField(help_text="Different buses seen in the hour.")
+    samples = models.PositiveSmallIntegerField(help_text="Snapshots of the line in the hour.")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["line", "hour"], name="one_summary_per_line_hour"),
+        ]
+        indexes = [models.Index(fields=["hour"])]
+
+    def __str__(self) -> str:
+        return f"line {self.line} {self.hour:%Y-%m-%d %H}h {self.buses} buses"
+
+
 class CollectionRun(models.Model):
     """One attempt to collect a source: what it found, or why it failed."""
 
