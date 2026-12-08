@@ -9,7 +9,7 @@ The portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publishes 
 ## Status
 
 - **Collection:** car parks and buses, every 5 minutes, with every attempt recorded. Running since 8 December 2026.
-- **Getting around (Moverse):** free spaces now in each car park, buses per line on a map, and each day compared with a normal day of the same weekday.
+- **Getting around (Moverse):** free spaces now in each car park, buses per line on a map, each day compared with a normal day of the same weekday, a forecast of free spaces for the next hours and how right it has been over the last two weeks.
 
 - **Near you (Cerca de ti):** bus stops with their lines, defibrillators, bike parking, taxi ranks and municipal wifi within 800 m of your location, a neighbourhood or any point on the map.
 
@@ -58,6 +58,7 @@ uv run python manage.py collect            # car parks and buses
 uv run python manage.py collect buses      # buses only
 uv run python manage.py collect --prune    # and delete old positions
 uv run python manage.py import_places      # "Near you" layers (once a week)
+uv run python manage.py check_forecasts    # how right the car park forecast has been (once a week)
 uv run python manage.py import_budgets     # budgets since 2011 (once a week)
 uv run python manage.py import_prices      # INE's CPI, to show amounts after inflation (once a week)
 uv run python manage.py import_transport   # metropolitan bus lines and stops (once a week)

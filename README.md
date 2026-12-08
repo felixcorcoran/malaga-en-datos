@@ -9,7 +9,7 @@ El portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publica có
 ## Estado
 
 - **Recogida:** aparcamientos y autobuses, cada 5 minutos, con registro de cada intento. Funcionando desde el 8 de diciembre de 2026.
-- **Moverse:** plazas libres ahora en cada aparcamiento, autobuses por línea en un mapa, y cada día comparado con un día normal de la misma semana.
+- **Moverse:** plazas libres ahora en cada aparcamiento, autobuses por línea en un mapa, cada día comparado con un día normal de la misma semana, una previsión de plazas para las próximas horas y cuánto ha acertado en las dos últimas semanas.
 
 - **Cerca de ti:** paradas de autobús con sus líneas, desfibriladores, aparcamientos de bici, paradas de taxi y wifi municipal a menos de 800 m de tu ubicación, de un barrio o de cualquier punto del mapa.
 
@@ -58,6 +58,7 @@ uv run python manage.py collect            # aparcamientos y autobuses
 uv run python manage.py collect buses      # solo autobuses
 uv run python manage.py collect --prune    # y borra posiciones antiguas
 uv run python manage.py import_places      # capas de «Cerca de ti» (una vez a la semana)
+uv run python manage.py check_forecasts    # cuánto acierta la previsión de plazas (una vez a la semana)
 uv run python manage.py import_budgets     # presupuestos desde 2011 (una vez a la semana)
 uv run python manage.py import_prices      # IPC del INE, para ver importes sin inflación (una vez a la semana)
 uv run python manage.py import_transport   # líneas y paradas de los consorcios de transporte (una vez a la semana)

@@ -148,6 +148,7 @@ CELERY_BEAT_SCHEDULE = {
     "import-transport": {"task": "transporte.tasks.import_transport", "schedule": 7 * 86400.0},
     "import-prices": {"task": "precios.tasks.import_prices", "schedule": 7 * 86400.0},
     "prune-bus-positions": {"task": "movilidad.tasks.prune_bus_positions", "schedule": 86400.0},
+    "check-forecasts": {"task": "movilidad.tasks.check_forecasts", "schedule": 86400.0},
 }
 
 # --- Sources (datosabiertos.malaga.eu, CC BY 4.0)

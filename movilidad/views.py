@@ -6,7 +6,7 @@ from django.utils import timezone
 
 from . import charts, queries
 from .forecast import forecast
-from .models import CarPark
+from .models import CarPark, ForecastScore
 from .sources import MADRID
 
 
@@ -78,6 +78,7 @@ def car_park(request: HttpRequest, code: str) -> HttpResponse:
             "today": today,
             "chart": charts.day_chart(day.today, day.typical),
             "forecast": coming,
+            "score": ForecastScore.objects.filter(car_park=car_park).first(),
         },
     )
 

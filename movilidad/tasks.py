@@ -2,7 +2,7 @@
 
 from celery import shared_task
 
-from . import collect
+from . import backtest, collect
 
 
 @shared_task
@@ -23,3 +23,8 @@ def prune_bus_positions() -> int:
 @shared_task
 def summarise_bus_hours() -> int:
     return collect.summarise_bus_hours()
+
+
+@shared_task
+def check_forecasts() -> int:
+    return backtest.score_all()

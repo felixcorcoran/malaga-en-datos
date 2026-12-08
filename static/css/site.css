@@ -177,3 +177,12 @@ a.card:hover { border-color: var(--accent); }
 .cell-bar { display: block; height: 4px; margin-top: 4px; border-radius: 2px; background: var(--line); }
 .cell-bar span { display: block; height: 100%; margin-left: auto; border-radius: 2px; background: var(--accent); }
 .nowrap { white-space: nowrap; }
+
+/* How good the car park forecast has been. */
+.score { margin-top: 1.25rem; }
+.score h3 { margin-bottom: 0.25rem; }
+.score-compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)); gap: 8px; margin: 0.75rem 0; }
+.score-compare div { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; justify-content: space-between; }
+.score-compare div:first-child { border-color: var(--accent); }
+.score-compare dt { font-size: 0.8rem; color: var(--muted); }
+.score-compare dd { margin: 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }

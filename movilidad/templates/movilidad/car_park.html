@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load ago %}
 {% block title %}{{ car_park.label }} · Aparcamientos · Málaga en datos{% endblock %}
 {% block content %}
 <p class="crumbs"><a href="{% url 'car_parks' %}">Aparcamientos</a></p>
@@ -22,6 +23,18 @@
   <p class="muted">Cuando haya al menos una semana de datos, aquí saldrá una previsión para las próximas horas.</p>
   {% else %}
   <p class="muted">No hay previsión para lo que queda de hoy.</p>
+  {% endif %}
+  {% if score %}
+  <div class="score">
+    <h3>¿Acierta?</h3>
+    <p>Repitiendo la previsión en los últimos {{ score.days }} día{{ score.days|pluralize }} ({{ score.checks }} comprobaciones, de 1 a 3 horas vista), <strong>se equivocó de media en {{ score.forecast_error|floatformat:0 }} plaza{{ score.forecast_error|floatformat:0|pluralize }}</strong>.</p>
+    <dl class="score-compare">
+      <div><dt>Previsión</dt><dd>±{{ score.forecast_error|floatformat:0 }}</dd></div>
+      <div><dt>Solo lo habitual</dt><dd>±{{ score.typical_error|floatformat:0 }}</dd></div>
+      <div><dt>Suponer que no cambia</dt><dd>±{{ score.unchanged_error|floatformat:0 }}</dd></div>
+    </dl>
+    <p class="muted small">{% if score.better_than_both %}Acierta más que las dos formas sencillas de adivinar.{% else %}Todavía no mejora a todas las formas sencillas de adivinar: hace falta más historia.{% endif %} Comprobado {{ score.checked_at|ago }}.</p>
+  </div>
   {% endif %}
 </section>
 {% endblock %}
