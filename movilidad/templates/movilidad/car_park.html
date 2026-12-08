@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load ago %}
 {% block title %}{{ car_park.label }} · Aparcamientos · Málaga en datos{% endblock %}
+{% block og_image %}{% url 'car_park_card' car_park.code|lower %}{% endblock %}
 {% block content %}
 <p class="crumbs"><a href="{% url 'car_parks' %}">Aparcamientos</a></p>
 <h1>{{ car_park.label }}</h1>

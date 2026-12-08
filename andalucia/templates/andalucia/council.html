@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% load money compare %}
 {% block title %}Cuentas de {{ municipality.name }} en {{ year.year }} · Málaga en datos{% endblock %}
+{% block og_image %}{% url 'council_card' municipality.code %}{% endblock %}
 {% block description %}En qué gastó el Ayuntamiento de {{ municipality.name }} ({{ municipality.province.name }}) en {{ year.year }}, por habitante, comparado con municipios de su tamaño.{% endblock %}
 {% block content %}
 {% with a=detail.accounts %}

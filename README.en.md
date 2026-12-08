@@ -17,6 +17,7 @@ The portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publishes 
 - **Andalucía:** what every Andalusian town council actually spent since 2014, per person and by area, how much of its budget it got to spend, and how it compares with councils of a similar size. Its financial health (net savings, treasury surplus, loans taken and repaid). Also what each approved to spend at the start of the year, already with the 2026 budget, against what it ended up spending. Data from the Ministry of Finance (CONPREL).
 - **Compare councils:** up to four Andalusian councils side by side, area by area, per person.
 - **Downloads and status:** all the stored history as CSV (`/datos/`) and a page that says whether each source is up to date (`/estado/`). Amounts can be shown after inflation (INE's CPI).
+- **Share images:** every council and car park has its own link preview with its main figure.
 - **Metropolitan buses (Bus metropolitano):** the lines and stops of Andalucía's nine metropolitan transport consortia, with their route, how many trips they run on a working day and what leaves each stop in the next hour.
 
 Next:

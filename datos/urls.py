@@ -18,4 +18,7 @@ urlpatterns = [
     ),
     re_path(rf"^datos/autobuses/{MONTH}\.csv$", views.buses_csv, name="buses_csv"),
     path("datos/andalucia/<int:year>.csv", views.accounts_csv, name="accounts_csv"),
+    path("compartir/web.png", views.site_card, name="site_card"),
+    path("compartir/andalucia/<str:code>.png", views.council_card, name="council_card"),
+    path("compartir/aparcamientos/<str:code>.png", views.car_park_card, name="car_park_card"),
 ]
