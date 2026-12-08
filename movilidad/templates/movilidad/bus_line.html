@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Línea {{ line }} · Autobuses · Málaga en datos{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="{% url 'buses' %}">Autobuses</a></p>
+<h1>Línea <span class="line-badge">{{ line }}</span></h1>
+{% include "movilidad/_freshness.html" %}
+<p class="big">{{ now }} <small>autobus{{ now|pluralize:"es" }} ahora</small></p>
+{% if positions %}<div id="map" class="map wide" aria-label="Mapa de la línea {{ line }}" role="region"></div>{{ markers|json_script:"markers" }}{% endif %}
+<h2>Autobuses por hora hoy, {{ today|date:"l j \d\e F" }}</h2>
+{% with title="Autobuses distintos de la línea en cada hora" %}{% include "movilidad/_day_chart.html" %}{% endwith %}
+{% endblock %}
+{% block scripts %}{% if positions %}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/map.js' %}"></script>
+{% endif %}{% endblock %}

@@ -1,0 +1,7 @@
+{% if snapshot.observed_at %}
+<p class="freshness{% if snapshot.stale %} stale{% endif %}">
+  {% if snapshot.stale %}<strong>Datos atrasados.</strong> {% endif %}Actualizado a las {{ snapshot.observed_at|time:"H:i" }}{% if snapshot.stale %} del {{ snapshot.observed_at|date:"j \d\e F" }}{% endif %}.
+</p>
+{% else %}
+<p class="freshness stale">Todavía no hay datos.</p>
+{% endif %}

@@ -19,6 +19,8 @@ RUN --mount=type=secret,id=extra_ca,required=false \
     uv sync --frozen --no-dev --no-install-project
 
 COPY . .
+# Static files are served by the app (WhiteNoise); the key is only for this step.
+RUN DJANGO_SECRET_KEY=collectstatic-only python manage.py collectstatic --noinput
 RUN useradd --create-home app && chown -R app /app
 USER app
 

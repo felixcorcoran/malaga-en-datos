@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Autobuses de la EMT · Málaga en datos{% endblock %}
+{% block description %}Dónde están ahora los autobuses de la EMT de Málaga, línea a línea.{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block content %}
+<h1>Autobuses de la EMT</h1>
+{% include "movilidad/_freshness.html" %}
+<p>{{ snapshot.rows|length }} autobuses en {{ lines|length }} líneas.</p>
+<div class="split">
+  <ul class="lines" role="list">
+    {% for l in lines %}
+    <li><a href="{% url 'bus_line' l.line %}"><span class="line-badge">{{ l.line }}</span> {{ l.buses }} bus{{ l.buses|pluralize:"es" }}</a></li>
+    {% endfor %}
+  </ul>
+  <div id="map" class="map" aria-label="Mapa de los autobuses" role="region"></div>
+</div>
+{{ markers|json_script:"markers" }}
+{% endblock %}
+{% block scripts %}
+<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'js/map.js' %}"></script>
+{% endblock %}

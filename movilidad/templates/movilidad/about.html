@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Acerca de · Málaga en datos{% endblock %}
+{% block content %}
+<article class="prose">
+<h1>Acerca de</h1>
+<p>El portal de <a href="https://datosabiertos.malaga.eu">datos abiertos del Ayuntamiento de Málaga</a> publica cuántas plazas quedan libres en cada aparcamiento municipal y dónde está cada autobús de la EMT. Lo actualiza cada pocos minutos y no guarda el pasado.</p>
+<p>Málaga en datos lo recoge cada 5 minutos y lo guarda. Con unas semanas de historia se puede ver qué es normal: cuándo se llena un aparcamiento un sábado, o cuántos autobuses de una línea circulan a las 8 de la mañana.</p>
+<h2>Cómo leer los datos</h2>
+<ul>
+  <li>La hora de cada lectura es la que publica el Ayuntamiento, no la de nuestra recogida.</li>
+  <li>«Un día normal» es la media del mismo día de la semana en las últimas 8 semanas (o las que haya).</li>
+  <li>Las posiciones de cada autobús se guardan 30 días. Después solo queda cuántos autobuses de cada línea circularon cada hora.</li>
+  <li>Si el portal no responde, no hay datos de ese rato: la página lo avisa en lugar de inventarlos.</li>
+</ul>
+<h2>Los datos</h2>
+<p>© Ayuntamiento de Málaga, con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>. El código es libre (MIT) y está en <a href="https://github.com/felixcorcoran/malaga-en-datos">GitHub</a>.</p>
+</article>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% load l10n %}{% localize off %}
+{% if chart.empty %}
+<p class="muted">Aún no hay datos para dibujar el día.</p>
+{% else %}
+<figure class="chart">
+  <svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-labelledby="chart-title">
+    <title id="chart-title">{{ title }}</title>
+    {% for t in chart.y_ticks %}
+    <line class="grid" x1="{{ chart.plot_left }}" x2="{{ chart.plot_right }}" y1="{{ t.position }}" y2="{{ t.position }}"/>
+    <text class="tick" x="{{ chart.plot_left|add:'-6' }}" y="{{ t.position }}" text-anchor="end" dominant-baseline="middle">{{ t.label }}</text>
+    {% endfor %}
+    {% for t in chart.x_ticks %}
+    <text class="tick" x="{{ t.position }}" y="{{ chart.height|add:'-6' }}" text-anchor="middle">{{ t.label }}</text>
+    {% endfor %}
+    {% if chart.typical %}<path class="typical" d="{{ chart.typical }}"/>{% endif %}
+    {% if chart.today %}<path class="today" d="{{ chart.today }}"/>{% endif %}
+  </svg>
+  <figcaption>
+    <span class="key today">Hoy</span>
+    {% if chart.typical %}<span class="key typical">Un {{ today|date:"l" }} normal{% if day.weeks_of_history %} (media de {{ day.weeks_of_history }} semana{{ day.weeks_of_history|pluralize }}){% endif %}</span>
+    {% else %}<span class="muted">La línea de un {{ today|date:"l" }} normal aparecerá cuando haya al menos una semana de datos.</span>{% endif %}
+  </figcaption>
+</figure>
+{% endif %}
+{% endlocalize %}
