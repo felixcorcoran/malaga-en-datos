@@ -9,8 +9,8 @@ from datetime import date
 import httpx
 from django.db import transaction
 
-from . import gtfs
-from .models import Area, FeedImport, Route, RouteStop, Stop
+from . import gtfs, renfe
+from .models import Area, FeedImport, Route, RouteStop, Station, Stop, TrainLine
 
 log = logging.getLogger(__name__)
 
@@ -106,3 +106,33 @@ def import_feed(http: httpx.Client | None = None, today: date | None = None) -> 
         return Result(ok=False, error=str(error) or type(error).__name__)
     log.info("GTFS: %s", result)
     return result
+
+
+def store_timetable(timetable: renfe.Timetable) -> int:
+    if not timetable.stations:
+        raise ValueError("no Andalusian Cercanías stations in the timetable")
+    with transaction.atomic():
+        Station.objects.all().delete()
+        TrainLine.objects.all().delete()
+        Station.objects.bulk_create(
+            Station(id=s.id, name=s.name, lat=s.lat, lon=s.lon, network=s.network)
+            for s in timetable.stations
+        )
+        TrainLine.objects.bulk_create(
+            TrainLine(network=line.network, code=line.code, colour=line.colour)
+            for line in timetable.lines
+        )
+    return len(timetable.stations)
+
+
+def import_stations(http: httpx.Client | None = None) -> Result:
+    """Renfe Cercanías stations and lines in Andalucía. Keeps what was stored on failure."""
+    try:
+        with http or client() as c:
+            response = c.get(renfe.TIMETABLE)
+            response.raise_for_status()
+            stations = store_timetable(renfe.read_timetable(response.content))
+    except (httpx.HTTPError, zipfile.BadZipFile, KeyError, ValueError) as error:
+        log.warning("Renfe timetable failed: %s", error)
+        return Result(ok=False, error=str(error) or type(error).__name__)
+    return Result(ok=True, stops=stations)

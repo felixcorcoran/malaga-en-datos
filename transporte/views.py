@@ -1,12 +1,12 @@
 from dataclasses import dataclass
 
 from django.db.models import Count, Q
-from django.http import HttpRequest, HttpResponse
+from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 
-from . import live
-from .models import Area, FeedImport, Route, RouteStop, Stop
+from . import live, renfe
+from .models import Area, FeedImport, Route, RouteStop, Station, Stop, TrainLine
 
 DIRECTIONS = {"0": "Ida", "1": "Vuelta"}
 SEARCH_LIMIT = 30
@@ -128,5 +128,85 @@ def stop(request: HttpRequest, stop_id: str) -> HttpResponse:
             "nearby": nearby,
             "departures": leaving,
             "markers": [{"lat": chosen.lat, "lon": chosen.lon, "label": chosen.name}],
+        },
+    )
+
+
+NETWORK_SLUGS = {"sevilla": "30", "cadiz": "31", "malaga": "32"}
+LATE_MINUTES = 5
+STATUS = {"STOPPED_AT": "en", "INCOMING_AT": "llegando a", "IN_TRANSIT_TO": "hacia"}
+
+
+@dataclass(frozen=True)
+class TrainRow:
+    train: renfe.Train
+    line: TrainLine | None
+    station: Station | None
+
+    @property
+    def where(self) -> str:
+        name = self.station.name if self.station else self.train.station_id
+        return f"{STATUS.get(self.train.status, 'hacia')} {name}"
+
+    @property
+    def late(self) -> bool:
+        minutes = self.train.delay_minutes
+        return minutes is not None and minutes >= LATE_MINUTES
+
+
+@dataclass(frozen=True)
+class NetworkSummary:
+    slug: str
+    name: str
+    trains: int
+    late: int
+
+
+def trains(request: HttpRequest, slug: str = "") -> HttpResponse:
+    network = NETWORK_SLUGS.get(slug) if slug else None
+    if slug and network is None:
+        raise Http404("Unknown network")
+    stations = {s.id: s for s in Station.objects.all()}
+    # Without stations no train can be placed: do not ask Renfe for nothing.
+    found = live.trains() if stations else []
+    lines = {(line.network, line.code): line for line in TrainLine.objects.all()}
+    rows = [
+        TrainRow(t, lines.get((t.network, t.line)), stations.get(t.station_id)) for t in found or []
+    ]
+    summaries = [
+        NetworkSummary(
+            s,
+            renfe.NETWORKS[code],
+            sum(r.train.network == code for r in rows),
+            sum(r.train.network == code and r.late for r in rows),
+        )
+        for s, code in NETWORK_SLUGS.items()
+    ]
+    if network:
+        rows = [r for r in rows if r.train.network == network]
+    markers = [
+        {
+            "lat": r.train.lat,
+            "lon": r.train.lon,
+            "label": f"{r.train.line} · {r.where}"
+            + (f" · {r.train.delay_minutes} min de retraso" if r.late else ""),
+            "small": True,
+            "colour": r.line.colour if r.line and r.line.colour else None,
+        }
+        for r in rows
+    ]
+    return render(
+        request,
+        "transporte/trains.html",
+        {
+            "rows": rows,
+            "failed": found is None,
+            "has_stations": bool(stations),
+            "summaries": summaries,
+            "network": renfe.NETWORKS.get(network or ""),
+            "slug": slug,
+            "markers": markers,
+            "late_minutes": LATE_MINUTES,
+            "seen_at": max((r.train.seen_at for r in rows), default=None),
         },
     )

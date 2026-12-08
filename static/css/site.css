@@ -128,6 +128,7 @@ a.card:hover { border-color: var(--accent); }
 /* Presupuestos */
 .chips[aria-label] a[aria-current="page"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 @media (prefers-color-scheme: dark) { .chips[aria-label] a[aria-current="page"] { color: #1c1917; } }
+.chips[aria-label] a[aria-current="page"] .muted { color: inherit; opacity: 0.85; }
 .bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
 .bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; }
 .bar-label { display: flex; flex-direction: column; min-width: 0; }

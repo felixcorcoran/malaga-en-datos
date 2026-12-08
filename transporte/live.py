@@ -1,4 +1,6 @@
-"""The next departures from a stop, asked live from the consortia's JSON API.
+"""Live data: the next departures from a consortium stop, and Cercanías trains.
+
+The next departures from a stop are asked live from the consortia's JSON API.
 
 GET https://api.ctan.es/v1/Consorcios/{area}/paradas/{stop}/servicios
     ?horaIni=dd-mm-yyyy+HH:MM&horaFin=dd-mm-yyyy+HH:MM
@@ -15,6 +17,9 @@ from zoneinfo import ZoneInfo
 
 import httpx
 from django.core.cache import cache
+
+from . import renfe
+from .models import Station
 
 log = logging.getLogger(__name__)
 
@@ -73,3 +78,27 @@ def next_departures(
         return None
     cache.set(key, departures, CACHE_SECONDS)
     return departures
+
+
+TRAINS_CACHE_SECONDS = 20
+
+
+def trains(http: httpx.Client | None = None) -> list[renfe.Train] | None:
+    """Cercanías trains in Andalucía right now; None when Renfe could not be asked."""
+    cached = cache.get("trains")
+    if cached is not None:
+        return list(cached)
+    networks = dict(Station.objects.values_list("id", "network"))
+    try:
+        with http or httpx.Client(timeout=8) as c:
+            positions = c.get(renfe.POSITIONS)
+            positions.raise_for_status()
+            updates = c.get(renfe.UPDATES)
+            # Delays are a bonus: without them the trains still show.
+            delays = renfe.read_delays(updates.json()) if updates.is_success else {}
+            found = renfe.read_trains(positions.json(), delays, networks)
+    except (httpx.HTTPError, ValueError) as error:
+        log.warning("Renfe trains failed: %s", error)
+        return None
+    cache.set("trains", found, TRAINS_CACHE_SECONDS)
+    return found

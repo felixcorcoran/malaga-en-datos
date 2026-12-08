@@ -16,7 +16,7 @@ from movilidad.models import (
     CollectionRun,
     ForecastScore,
 )
-from transporte.models import FeedImport
+from transporte.models import FeedImport, Station
 
 # A five-minute collection older than this is late.
 LATE = timedelta(minutes=30)
@@ -98,6 +98,7 @@ def imports() -> list[Imported]:
     accounts = AccountsYear.objects.aggregate(n=Count("year"), when=Max("imported_at"))
     initial = InitialBudgetYear.objects.aggregate(n=Count("year"), when=Max("imported_at"))
     feed = FeedImport.objects.order_by("-imported_at").first()
+    stations = Station.objects.count()
     scores = ForecastScore.objects.aggregate(n=Count("car_park"), when=Max("checked_at"))
     return [
         Imported("Cerca de ti", places["when"], f"{places['n']} puntos"),
@@ -114,6 +115,12 @@ def imports() -> list[Imported]:
             "Bus metropolitano",
             feed.imported_at if feed else None,
             f"{feed.routes} líneas, {feed.stops} paradas" if feed else "",
+        ),
+        Imported(
+            "Estaciones de Cercanías",
+            # Loaded in the same weekly run as the metropolitan buses.
+            feed.imported_at if feed and stations else None,
+            f"{stations} estaciones",
         ),
         Imported(
             "Acierto de la previsión de plazas", scores["when"], f"{scores['n']} aparcamientos"
