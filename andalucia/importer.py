@@ -132,6 +132,12 @@ def store_year(year: int, source_url: str, table: Table) -> int:
     read = conprel.read_accounts(councils, table("tb_economica_cons"), table("tb_funcional_cons"))
     if not read:
         raise ValueError("no Andalusian council accounts in the file")
+    try:
+        treasury = conprel.read_treasury(councils, table("tb_remanente"))
+    except RuntimeError as error:  # a file without the table: accounts without treasury
+        log.warning("CONPREL %s: no treasury (%s)", year, error)
+        treasury = {}
+    nothing = conprel.Treasury(None, None)
 
     with transaction.atomic():
         _store_places(provinces, (a.council for a in read))
@@ -149,6 +155,8 @@ def store_year(year: int, source_url: str, table: Table) -> int:
                     spent=_total(a, "G", planned=False),
                     planned_income=_total(a, "I", planned=True),
                     income=_total(a, "I", planned=False),
+                    treasury_surplus=treasury.get(a.council.source_id, nothing).surplus,
+                    cash=treasury.get(a.council.source_id, nothing).cash,
                 )
                 for a in read
             ]

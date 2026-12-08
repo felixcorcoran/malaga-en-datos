@@ -15,6 +15,9 @@ The tables used here, as the methodology describes them:
   economic code. ``imported`` is the final budget (créditos definitivos or
   previsiones definitivas) and ``importer`` what was actually committed
   (obligaciones reconocidas) or earned (derechos reconocidos).
+- tb_remanente: the treasury position of each entity at year end, by code:
+  "0" is the remanente de tesorería para gastos generales (what is left to
+  spend freely), "011" the cash in hand. Read for the council itself only.
 - tb_funcional_cons: committed spending by programme (``cdfgr``) and chapter
   (``cdcta``). The first two digits of a programme are its policy.
 
@@ -40,6 +43,8 @@ from pathlib import Path
 BASE = "https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL"
 ANDALUCIA = "01"
 TOWN_COUNCIL = "AA"
+SURPLUS = "0"
+CASH = "011"
 # From 2014 every council, however small, reports at full detail.
 FIRST_YEAR = 2014
 SETTLED = "Liquidaciones"
@@ -214,6 +219,25 @@ def _policies(
             continue
         found[r["id"]][r["cdfgr"].strip()] += money(r["importe"])
     return {source_id: dict(policies) for source_id, policies in found.items()}
+
+
+@dataclass(frozen=True)
+class Treasury:
+    surplus: Decimal | None  # remanente de tesorería para gastos generales
+    cash: Decimal | None  # fondos líquidos
+
+
+def read_treasury(councils: dict[str, Council], rows: Iterable[Row]) -> dict[str, Treasury]:
+    """Year-end treasury of each council itself, without its bodies."""
+    found: dict[str, dict[str, Decimal]] = defaultdict(dict)
+    for r in rows:
+        code = r["cdrmte"].strip()
+        if r["id"] in councils and r["idente"] == r["id"] and code in {SURPLUS, CASH}:
+            found[r["id"]][code] = money(r["importe"])
+    return {
+        source_id: Treasury(codes.get(SURPLUS), codes.get(CASH))
+        for source_id, codes in found.items()
+    }
 
 
 def unzip_database(archive: Path, into: Path) -> Path:

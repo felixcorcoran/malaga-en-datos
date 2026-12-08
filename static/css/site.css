@@ -187,3 +187,11 @@ a.card:hover { border-color: var(--accent); }
 .score-compare dt { font-size: 0.8rem; color: var(--muted); }
 .score-compare dd { margin: 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 @media (max-width: 480px) { .hide-narrow { display: none; } }
+
+/* A few headline figures side by side. */
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 12px; margin: 0.75rem 0; }
+.figures > div { border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; background: var(--surface); }
+.figures dt { font-weight: 600; }
+.figures dd { margin: 0.25rem 0 0; }
+.figures dd:nth-of-type(1) { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.figures dd small { font-size: 0.9rem; font-weight: 400; color: var(--muted); }
