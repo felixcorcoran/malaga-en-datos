@@ -2,10 +2,12 @@
 {% load ago %}
 {% block title %}{{ car_park.label }} · Aparcamientos · Málaga en datos{% endblock %}
 {% block og_image %}{% url 'car_park_card' car_park.code|lower %}{% endblock %}
+{% block head %}<link rel="alternate" type="application/rss+xml" title="{{ car_park.label }}: días que se llenó" href="{% url 'car_park_feed' car_park.code|lower %}">{% endblock %}
 {% block content %}
 <p class="crumbs"><a href="{% url 'car_parks' %}">Aparcamientos</a></p>
 <h1>{{ car_park.label }}</h1>
 {% if car_park.address %}<p class="muted">{{ car_park.address }}</p>{% endif %}
+<p class="small"><a href="{% url 'car_park_feed' car_park.code|lower %}">Avisarme por RSS cuando se llene</a></p>
 {% if not car_park.in_catalogue %}<p class="note">Este aparcamiento publica plazas libres pero no aparece en el catálogo del Ayuntamiento, así que no tenemos su nombre ni su ubicación.</p>{% endif %}
 {% if now.free_spaces is not None %}
 <p class="big">{% if now.free_spaces == 0 %}Lleno{% else %}{{ now.free_spaces }} <small>plazas libres</small>{% endif %}</p>

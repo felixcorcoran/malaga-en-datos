@@ -19,6 +19,7 @@ The portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publishes 
 - **Downloads and status:** all the stored history as CSV (`/datos/`) and a page that says whether each source is up to date (`/estado/`). Amounts can be shown after inflation (INE's CPI).
 - **Cercanías now:** where every Cercanías train in Málaga, Sevilla and Cádiz is and how late it runs, from Renfe's real-time data. The bus consortia publish timetables only, not positions.
 - **Share images:** every council and car park has its own link preview with its main figure.
+- **RSS alerts:** new accounts and budgets, those of each council, and the days each car park fills up, with no accounts or emails.
 - **Metropolitan buses (Bus metropolitano):** the lines and stops of Andalucía's nine metropolitan transport consortia, with their route, how many trips they run on a working day and what leaves each stop in the next hour.
 
 Next:
