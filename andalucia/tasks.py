@@ -2,12 +2,18 @@
 
 from celery import shared_task
 
+from . import conprel
 from .importer import available_years, client, import_year
 
 
 @shared_task
-def import_accounts() -> dict[int, bool]:
-    with client() as http:
-        years = available_years(http)[-2:]
-    results = {year: import_year(year) for year in years}
-    return {year: r.ok for year, r in results.items() if r is not None}
+def import_accounts() -> dict[str, bool]:
+    done = {}
+    for data in (conprel.SETTLED, conprel.INITIAL):
+        with client() as http:
+            years = available_years(http, data)[-2:]
+        for year in years:
+            result = import_year(year, data=data)
+            if result is not None:
+                done[f"{data} {year}"] = result.ok
+    return done

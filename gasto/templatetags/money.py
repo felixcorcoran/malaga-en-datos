@@ -24,9 +24,10 @@ def millions(value: Decimal | float | None) -> str:
 
 @register.filter
 def percent(value: float | None, decimals: int = 1) -> str:
+    """With a non-breaking space, so "12 %" never splits across lines."""
     if value is None:
         return ""
-    return f"{_spanish(value, decimals)} %"
+    return f"{_spanish(value, decimals)}\u00a0%"
 
 
 @register.filter
@@ -35,4 +36,4 @@ def change(value: float | None) -> str:
         return "nuevo"
     minus = "\u2212"  # a real minus sign, as wide as the plus
     sign = "+" if value > 0.05 else minus if value < -0.05 else "±"
-    return f"{sign}{_spanish(abs(value), 1)} %"
+    return f"{sign}{_spanish(abs(value), 1)}\u00a0%"

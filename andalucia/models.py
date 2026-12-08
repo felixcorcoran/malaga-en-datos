@@ -106,3 +106,62 @@ class Amount(models.Model):
 
     def __str__(self) -> str:
         return f"{self.accounts} {self.kind}{self.group}{self.code}"
+
+
+class InitialBudgetYear(models.Model):
+    """One year of initial budgets imported from CONPREL."""
+
+    year = models.PositiveSmallIntegerField(primary_key=True)
+    source_url = models.URLField(max_length=400)
+    councils = models.PositiveIntegerField()
+    imported_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-year"]
+
+    def __str__(self) -> str:
+        return str(self.year)
+
+
+class InitialBudget(models.Model):
+    """What a council approved at the start of the year, before any change."""
+
+    year = models.ForeignKey(InitialBudgetYear, on_delete=models.CASCADE, related_name="budgets")
+    municipality = models.ForeignKey(
+        Municipality, on_delete=models.CASCADE, related_name="initial_budgets"
+    )
+    population = models.PositiveIntegerField()
+    spending = models.DecimalField(max_digits=15, decimal_places=2)
+    income = models.DecimalField(max_digits=15, decimal_places=2)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["year", "municipality"], name="one_initial_budget_per_year"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.municipality} {self.year_id}"
+
+    @property
+    def spending_per_person(self) -> Decimal | None:
+        return self.spending / self.population if self.population else None
+
+
+class InitialAmount(models.Model):
+    budget = models.ForeignKey(InitialBudget, on_delete=models.CASCADE, related_name="amounts")
+    kind = models.CharField(max_length=1, choices=Amount.Kind)
+    group = models.CharField(max_length=1, choices=Amount.Group)
+    code = models.CharField(max_length=2)
+    amount = models.DecimalField(max_digits=15, decimal_places=2)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["budget", "kind", "group", "code"], name="one_initial_amount_per_code"
+            )
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.budget} {self.kind}{self.group}{self.code}"

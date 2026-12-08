@@ -95,6 +95,8 @@ def council(request: HttpRequest, code: str) -> HttpResponse:
             "real": real,
             "history": history,
             "history_largest": max((v for _, v in history), default=Decimal(1)),
+            "plan": queries.plan(municipality),
+            "planned_and_spent": queries.planned_and_spent(municipality),
         },
     )
 
