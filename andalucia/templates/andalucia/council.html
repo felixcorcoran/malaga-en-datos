@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% load money compare %}
+{% block title %}Cuentas de {{ municipality.name }} en {{ year.year }} · Málaga en datos{% endblock %}
+{% block description %}En qué gastó el Ayuntamiento de {{ municipality.name }} ({{ municipality.province.name }}) en {{ year.year }}, por habitante, comparado con municipios de su tamaño.{% endblock %}
+{% block content %}
+{% with a=detail.accounts %}
+<p class="muted small"><a href="{% url 'councils' %}?anio={{ year.year }}">Ayuntamientos de Andalucía</a> › {{ municipality.province.name }}</p>
+<h1>{{ municipality.name }}</h1>
+<nav class="chips" aria-label="Año">
+  {% for y in years %}<a href="?anio={{ y.year }}"{% if y.year == year.year %} aria-current="page"{% endif %}>{{ y.year }}</a>{% endfor %}
+</nav>
+<p class="lead">En {{ year.year }} el ayuntamiento gastó <strong>{{ a.spent|millions }}</strong>, <strong>{{ detail.per_person|millions }} por habitante</strong> ({{ a.population|thousands }} habitantes). Lo típico en Andalucía para municipios {{ detail.band.name }} fue {{ detail.typical_per_person|millions }} por habitante.</p>
+<p>Tenía previsto gastar {{ a.planned_spending|millions }} y llegó al <strong>{{ a.execution|percent:0 }}</strong>{% if detail.typical_execution is not None %} (lo típico en su tamaño: {{ detail.typical_execution|percent:0 }}){% endif %}. Ingresó {{ a.income|millions }}.</p>
+
+<section>
+  <h2>En qué gastó, por habitante</h2>
+  <p class="muted small">La barra es {{ municipality.name }}; la marca vertical, la mediana de los {{ detail.peers }} municipios andaluces {{ detail.band.name }}.</p>
+  {% include "andalucia/_compare.html" with lines=detail.policies %}
+</section>
+
+<div class="two">
+  <section>
+    <h2>Por tipo de gasto</h2>
+    {% include "andalucia/_compare.html" with lines=detail.chapters show_planned=True %}
+  </section>
+  <section>
+    <h2>De dónde salió el dinero</h2>
+    {% include "andalucia/_compare.html" with lines=detail.income %}
+  </section>
+</div>
+
+{% if detail.history|length > 1 %}
+<section>
+  <h2>Año a año</h2>
+  <ul class="years" role="list">
+    {% for h in detail.history %}
+    <li{% if h.year_id == year.year %} class="current"{% endif %}>
+      <span class="y"><a href="?anio={{ h.year_id }}">{{ h.year_id }}</a></span>
+      <span class="bar" aria-hidden="true"><span style="width: {{ h.spent_per_person|share_of:detail.history_largest }}%"></span></span>
+      <span class="amount">{{ h.spent_per_person|millions }}/hab.</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="muted small">Gasto por habitante en euros de cada año, sin ajustar por inflación.</p>
+</section>
+{% endif %}
+
+<section class="prose">
+  <h2>Cómo leerlo</h2>
+  <ul>
+    <li>Es lo gastado de verdad (obligaciones reconocidas), del ayuntamiento y sus organismos autónomos, según las cuentas que envió al Ministerio de Hacienda.</li>
+    <li>Lo «típico» es la mediana: la mitad de los municipios de su tamaño gastó más y la otra mitad menos.</li>
+    <li>Fuente: <a href="https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL">CONPREL, Ministerio de Hacienda</a>. Código INE {{ municipality.code }}.</li>
+  </ul>
+</section>
+{% endwith %}
+{% endblock %}

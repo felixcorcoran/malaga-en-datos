@@ -1,0 +1,258 @@
+"""What the Andalucía pages show: councils' settled budgets compared per
+person, with councils of a similar size."""
+
+import statistics
+from collections import defaultdict
+from dataclasses import dataclass
+from decimal import Decimal
+from typing import Any
+
+from django.db.models import DecimalField, ExpressionWrapper, F, QuerySet
+
+from gasto.classification import INCOME_CHAPTERS, POLICIES, SPENDING_CHAPTERS
+
+from .importer import sort_name
+from .models import Accounts, AccountsYear, Amount, Municipality
+
+
+@dataclass(frozen=True)
+class Band:
+    slug: str
+    name: str
+    low: int
+    high: int | None  # exclusive; None: no upper limit
+
+    def holds(self, population: int) -> bool:
+        return population >= self.low and (self.high is None or population < self.high)
+
+
+BANDS = [
+    Band("menos-1000", "menos de 1.000 habitantes", 0, 1_000),
+    Band("1000-5000", "de 1.000 a 5.000 habitantes", 1_000, 5_000),
+    Band("5000-20000", "de 5.000 a 20.000 habitantes", 5_000, 20_000),
+    Band("20000-50000", "de 20.000 a 50.000 habitantes", 20_000, 50_000),
+    Band("50000-100000", "de 50.000 a 100.000 habitantes", 50_000, 100_000),
+    Band("mas-100000", "más de 100.000 habitantes", 100_000, None),
+]
+
+ORDERS = {
+    "nombre": ("municipality__sort_name",),
+    "habitantes": ("-population",),
+    "gasto": ("-per_person",),
+    "ejecucion": ("-execution_rate",),
+}
+
+
+def band_for(population: int) -> Band:
+    return next(b for b in BANDS if b.holds(population))
+
+
+def band_by_slug(slug: str) -> Band | None:
+    return next((b for b in BANDS if b.slug == slug), None)
+
+
+def years() -> list[AccountsYear]:
+    return list(AccountsYear.objects.filter(councils__gt=0).order_by("-year"))
+
+
+def _in_band[Q: QuerySet[Any]](accounts: Q, band: Band) -> Q:
+    accounts = accounts.filter(population__gte=band.low)
+    return accounts.filter(population__lt=band.high) if band.high else accounts
+
+
+def listing(
+    year: AccountsYear,
+    province: str = "",
+    band: Band | None = None,
+    query: str = "",
+    order: str = "nombre",
+) -> QuerySet[Accounts]:
+    money = DecimalField(max_digits=15, decimal_places=2)
+    rows = (
+        Accounts.objects.filter(year=year, population__gt=0)
+        .select_related("municipality__province")
+        .annotate(
+            per_person=ExpressionWrapper(F("spent") / F("population"), output_field=money),
+            execution_rate=ExpressionWrapper(
+                F("spent") * 100 / F("planned_spending"), output_field=money
+            ),
+        )
+    )
+    if province:
+        rows = rows.filter(municipality__province_id=province)
+    if band:
+        rows = _in_band(rows, band)
+    if query:
+        rows = rows.filter(municipality__sort_name__icontains=sort_name(query))
+    nulls_last = order == "ejecucion"
+    ordering = ORDERS.get(order, ORDERS["nombre"])
+    if nulls_last:
+        return rows.exclude(planned_spending=0).order_by(*ordering)
+    return rows.order_by(*ordering)
+
+
+def median(values: list[Decimal]) -> Decimal | None:
+    return statistics.median(values) if values else None
+
+
+@dataclass(frozen=True)
+class Line:
+    code: str
+    name: str
+    amount: Decimal
+    per_person: Decimal
+    typical: Decimal | None  # median per person among councils of the same size
+    planned: Decimal | None = None
+
+    @property
+    def execution(self) -> float | None:
+        if not self.planned:
+            return None
+        return float(self.amount / self.planned * 100)
+
+
+@dataclass(frozen=True)
+class Detail:
+    accounts: Accounts
+    band: Band
+    peers: int
+    typical_per_person: Decimal | None
+    typical_execution: float | None
+    policies: list[Line]
+    chapters: list[Line]
+    income: list[Line]
+    history: list[Accounts]
+    largest: Decimal  # the widest bar, per person
+
+    @property
+    def per_person(self) -> Decimal:
+        return self.accounts.spent / self.accounts.population
+
+    @property
+    def history_largest(self) -> Decimal:
+        return max((a.spent / a.population for a in self.history), default=Decimal(1))
+
+
+def _peer_medians(year: AccountsYear, band: Band, kind: str, group: str) -> dict[str, Decimal]:
+    """Median per person for each code; a council with nothing in a code counts as zero."""
+    peers = _in_band(Accounts.objects.filter(year=year, population__gt=0), band)
+    count = peers.count()
+    values: dict[str, list[Decimal]] = defaultdict(list)
+    for code, executed, population in Amount.objects.filter(
+        accounts__in=peers, kind=kind, group=group
+    ).values_list("code", "executed", "accounts__population"):
+        values[code].append(executed / population)
+    result = {}
+    for code, found in values.items():
+        found.extend([Decimal(0)] * (count - len(found)))
+        result[code] = statistics.median(found)
+    return result
+
+
+def _lines(
+    accounts: Accounts,
+    kind: str,
+    group: str,
+    names: dict[str, str],
+    typical: dict[str, Decimal],
+) -> list[Line]:
+    found = accounts.amounts.filter(kind=kind, group=group)
+    lines = [
+        Line(
+            code=a.code,
+            name=names.get(a.code, a.code),
+            amount=a.executed,
+            per_person=a.executed / accounts.population,
+            typical=typical.get(a.code),
+            planned=a.planned,
+        )
+        for a in found
+        if a.executed or a.planned
+    ]
+    return sorted(lines, key=lambda line: line.amount, reverse=True)
+
+
+def detail(municipality: Municipality, year: AccountsYear) -> Detail | None:
+    accounts = (
+        Accounts.objects.filter(municipality=municipality, year=year, population__gt=0)
+        .select_related("municipality__province", "year")
+        .first()
+    )
+    if accounts is None:
+        return None
+    band = band_for(accounts.population)
+    peers = list(
+        _in_band(Accounts.objects.filter(year=year, population__gt=0), band).values_list(
+            "spent", "planned_spending", "population"
+        )
+    )
+    per_person = [spent / population for spent, _, population in peers]
+    execution = [float(spent / planned * 100) for spent, planned, _ in peers if planned]
+
+    out, into = Amount.Kind.SPENDING, Amount.Kind.INCOME
+    policy, chapter = Amount.Group.POLICY, Amount.Group.CHAPTER
+    policies = _lines(accounts, out, policy, POLICIES, _peer_medians(year, band, out, policy))
+    chapters = _lines(
+        accounts, out, chapter, SPENDING_CHAPTERS, _peer_medians(year, band, out, chapter)
+    )
+    income = _lines(
+        accounts, into, chapter, INCOME_CHAPTERS, _peer_medians(year, band, into, chapter)
+    )
+    widest = [
+        max(line.per_person, line.typical or Decimal(0)) for line in (*policies, *chapters, *income)
+    ]
+    history = list(
+        Accounts.objects.filter(municipality=municipality, population__gt=0)
+        .select_related("year")
+        .order_by("year__year")
+    )
+    return Detail(
+        accounts=accounts,
+        band=band,
+        peers=len(peers),
+        typical_per_person=median(per_person),
+        typical_execution=statistics.median(execution) if execution else None,
+        policies=policies,
+        chapters=chapters,
+        income=income,
+        history=history,
+        largest=max(widest, default=Decimal(1)) or Decimal(1),
+    )
+
+
+@dataclass(frozen=True)
+class ProvinceSummary:
+    code: str
+    name: str
+    councils: int
+    population: int
+    spent: Decimal
+    typical_per_person: Decimal | None
+
+    @property
+    def per_person(self) -> Decimal | None:
+        return self.spent / self.population if self.population else None
+
+
+def provinces(year: AccountsYear) -> list[ProvinceSummary]:
+    grouped: dict[tuple[str, str], list[tuple[Decimal, int]]] = defaultdict(list)
+    for code, name, spent, population in Accounts.objects.filter(
+        year=year, population__gt=0
+    ).values_list(
+        "municipality__province_id", "municipality__province__name", "spent", "population"
+    ):
+        grouped[(code, name)].append((spent, population))
+    return sorted(
+        (
+            ProvinceSummary(
+                code=code,
+                name=name,
+                councils=len(rows),
+                population=sum(p for _, p in rows),
+                spent=sum((s for s, _ in rows), Decimal(0)),
+                typical_per_person=median([s / p for s, p in rows]),
+            )
+            for (code, name), rows in grouped.items()
+        ),
+        key=lambda p: p.name,
+    )

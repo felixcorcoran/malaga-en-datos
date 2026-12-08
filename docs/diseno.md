@@ -68,6 +68,12 @@ Un CSV por año en el portal (dataset `presupuestos-<año>`), importado entero c
 
 Las descargas reintentan dos veces (a los 2 y 5 segundos) cuando el portal responde 429 o 5xx: si recibe varias peticiones seguidas, a veces contesta 503.
 
+## Andalucía
+
+Lo de toda Andalucía sale solo de fuentes iguales para todos los municipios.
+
+- **Cuentas de los ayuntamientos:** las liquidaciones que publica el Ministerio de Hacienda en CONPREL, una base de datos Access por año. `manage.py import_accounts` la descarga, la lee con `mdb-export` y guarda los ayuntamientos andaluces (consolidados con sus organismos autónomos) en `andalucia.Accounts` (totales y población) y `andalucia.Amount` (capítulos y políticas de gasto, previsto y gastado). Las páginas `/andalucia/` y `/andalucia/<código INE>/` comparan por habitante con la mediana de los municipios de tamaño parecido. Cada mes se reimportan los dos últimos años (flujo `accounts.yml`). Detalles en [0010](decisiones/0010-cuentas-de-los-ayuntamientos-andaluces.md).
+
 ## Decisiones
 
 Ver [decisiones/](decisiones/).
