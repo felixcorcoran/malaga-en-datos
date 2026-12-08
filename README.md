@@ -14,8 +14,8 @@ El portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publica có
 - **Cerca de ti:** paradas de autobús con sus líneas, desfibriladores, aparcamientos de bici, paradas de taxi y wifi municipal a menos de 800 m de tu ubicación, de un barrio o de cualquier punto del mapa.
 
 - **Presupuestos:** en qué prevé gastar el Ayuntamiento cada año desde 2011, por áreas y tipo de gasto, de dónde sale el dinero y cómo cambia de un año a otro.
-- **Andalucía:** lo que de verdad gastó cada ayuntamiento andaluz desde 2014, por habitante y por áreas, qué parte de lo previsto llegó a gastar y cómo queda frente a los municipios de su tamaño. Su salud financiera (ahorro neto, remanente de tesorería, préstamos pedidos y devueltos). También lo que cada uno aprobó gastar al empezar el año, ya con el presupuesto de 2026, frente a lo que acabó gastando. Datos del Ministerio de Hacienda (CONPREL).
-- **Comparar ayuntamientos:** hasta cuatro municipios andaluces lado a lado, área por área, por habitante.
+- **Ayuntamientos de España:** lo que de verdad gastó cada ayuntamiento desde 2014, por habitante, qué parte de lo previsto llegó a gastar y cómo queda frente a los municipios de su tamaño en su comunidad; los andaluces, también por áreas y capítulos. Su salud financiera (ahorro neto, remanente de tesorería, préstamos pedidos y devueltos). También lo que cada uno aprobó gastar al empezar el año, ya con el presupuesto de 2026, frente a lo que acabó gastando. Datos del Ministerio de Hacienda (CONPREL).
+- **Comparar ayuntamientos:** hasta cuatro municipios lado a lado, por habitante (los andaluces, área por área).
 - **Datos descargables y estado:** toda la historia guardada en CSV (`/datos/`) y una página que dice si cada fuente está al día (`/estado/`). Los importes se pueden ver descontando la inflación (IPC del INE).
 - **Cercanías ahora:** dónde está cada tren de Cercanías de Málaga, Sevilla y Cádiz y cuánto retraso lleva, con los datos en tiempo real de Renfe. Los consorcios de autobuses no publican posiciones, solo horarios.
 - **Imágenes para compartir:** cada ayuntamiento y cada aparcamiento tienen su propia vista previa con la cifra principal cuando se comparte el enlace.
@@ -64,7 +64,7 @@ uv run python manage.py check_forecasts    # cuánto acierta la previsión de pl
 uv run python manage.py import_budgets     # presupuestos desde 2011 (una vez a la semana)
 uv run python manage.py import_prices      # IPC del INE, para ver importes sin inflación (una vez a la semana)
 uv run python manage.py import_transport   # líneas y paradas de los consorcios de transporte (una vez a la semana)
-uv run python manage.py import_accounts    # cuentas y presupuestos iniciales de los ayuntamientos andaluces, últimos dos años (necesita mdbtools; --all para todos desde 2014)
+uv run python manage.py import_accounts    # cuentas y presupuestos iniciales de los ayuntamientos de España, últimos dos años (necesita mdbtools; --all para todos desde 2014)
 ```
 
 `collect` termina con error si alguna fuente falla, para que un trabajo programado se vea en rojo.
@@ -85,11 +85,11 @@ La web se publica en [Vercel](https://vercel.com) ([decisión 0007](docs/decisio
 La recogida corre en GitHub Actions ([`collect.yml`](.github/workflows/collect.yml)) cada 5 minutos y escribe en Neon. Para activarla:
 
 1. Crea un proyecto en [Neon](https://neon.tech) (plan gratuito, sin tarjeta) y copia la cadena de conexión.
-2. En el repositorio, *Settings → Secrets and variables → Actions*: añade el secreto `DATABASE_URL` y la variable `COLLECT_ENABLED` con el valor `true`. Con eso corren también, los lunes, las capas de «Cerca de ti», los presupuestos y el bus metropolitano ([`weekly.yml`](.github/workflows/weekly.yml)), y cada mes las cuentas de los ayuntamientos andaluces ([`accounts.yml`](.github/workflows/accounts.yml)). La primera vez, lanza este último a mano (*Actions → Andalusian accounts → Run workflow*) con `years` = `all`: tarda alrededor de una hora.
+2. En el repositorio, *Settings → Secrets and variables → Actions*: añade el secreto `DATABASE_URL` y la variable `COLLECT_ENABLED` con el valor `true`. Con eso corren también, los lunes, las capas de «Cerca de ti», los presupuestos y el bus metropolitano ([`weekly.yml`](.github/workflows/weekly.yml)), y cada mes las cuentas de los ayuntamientos ([`accounts.yml`](.github/workflows/accounts.yml)). La primera vez, lanza este último a mano (*Actions → Council accounts → Run workflow*) con `years` = `all`: tarda alrededor de una hora.
 3. El repositorio tiene que ser público para que los minutos de Actions sean ilimitados.
 
 ## Datos y licencia
 
-Datos: © Ayuntamiento de Málaga, [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu), bajo licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es). Cuentas de los ayuntamientos andaluces: Ministerio de Hacienda, [CONPREL](https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL). Cercanías: Renfe, [data.renfe.com](https://data.renfe.com/), con licencia CC BY 4.0. Bus metropolitano: información proporcionada por el [Portal de Datos Abiertos de la Red de Consorcios de Transporte de Andalucía](https://api.ctan.es/).
+Datos: © Ayuntamiento de Málaga, [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu), bajo licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es). Cuentas de los ayuntamientos: Ministerio de Hacienda, [CONPREL](https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL). Cercanías: Renfe, [data.renfe.com](https://data.renfe.com/), con licencia CC BY 4.0. Bus metropolitano: información proporcionada por el [Portal de Datos Abiertos de la Red de Consorcios de Transporte de Andalucía](https://api.ctan.es/).
 
 Código: [MIT](LICENSE).

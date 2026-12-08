@@ -1,14 +1,15 @@
 from decimal import Decimal
 
 from django.http import Http404, HttpRequest, HttpResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
 from precios.prices import deflator
 
 from . import queries
-from .models import AccountsYear, Municipality, Province
+from .models import AccountsYear, Municipality, Region
 
-# With no filter, the list shows only this many: all 700 make a very long page.
+# With no filter, the list shows only this many: all 8,000 make a very long page.
 SHORT_LIST = 30
 
 
@@ -27,16 +28,17 @@ def councils(request: HttpRequest) -> HttpResponse:
     if not years:
         return render(request, "andalucia/councils.html", {"years": []})
     year = _year(request, years)
+    region = Region.objects.filter(slug=request.GET.get("ccaa", "")).first()
     province = request.GET.get("provincia", "")
     band = queries.band_by_slug(request.GET.get("tamano", ""))
     query = request.GET.get("q", "").strip()[:60]
     order = request.GET.get("orden", "nombre")
     if order not in queries.ORDERS:
         order = "nombre"
-    filtered = bool(province or band or query)
+    filtered = bool(region or province or band or query)
     if not filtered and "orden" not in request.GET:
         order = "habitantes"
-    rows = queries.listing(year, province, band, query, order)
+    rows = queries.listing(year, region, province, band, query, order)
     total = rows.count()
     if not filtered:
         rows = rows[:SHORT_LIST]
@@ -46,8 +48,10 @@ def councils(request: HttpRequest) -> HttpResponse:
         {
             "years": years,
             "year": year,
-            "provinces": Province.objects.all(),
-            "summaries": queries.provinces(year),
+            "regions": Region.objects.all(),
+            "region": region,
+            "provinces": queries.provinces_of(region),
+            "summaries": queries.areas(year, region),
             "bands": queries.BANDS,
             "province": province,
             "band": band,
@@ -61,7 +65,9 @@ def councils(request: HttpRequest) -> HttpResponse:
 
 
 def council(request: HttpRequest, code: str) -> HttpResponse:
-    municipality = get_object_or_404(Municipality.objects.select_related("province"), code=code)
+    municipality = get_object_or_404(
+        Municipality.objects.select_related("province__region"), code=code
+    )
     years = list(
         AccountsYear.objects.filter(
             accounts__municipality=municipality, accounts__population__gt=0
@@ -127,3 +133,10 @@ def compare(request: HttpRequest) -> HttpResponse:
             "codes": "&".join(f"m={m.code}" for m in chosen),
         },
     )
+
+
+def old_councils(request: HttpRequest) -> HttpResponse:
+    """The list used to be Andalucía's alone: keep its links working."""
+    asked = request.GET.copy()
+    asked.setdefault("ccaa", "andalucia")
+    return redirect(f"{reverse('councils')}?{asked.urlencode()}", permanent=True)

@@ -14,7 +14,7 @@ The portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publishes 
 - **Near you (Cerca de ti):** bus stops with their lines, defibrillators, bike parking, taxi ranks and municipal wifi within 800 m of your location, a neighbourhood or any point on the map.
 
 - **Budgets (Presupuestos):** what the council plans to spend each year since 2011, by area and type of spending, where the money comes from and how it changes year on year.
-- **Andalucía:** what every Andalusian town council actually spent since 2014, per person and by area, how much of its budget it got to spend, and how it compares with councils of a similar size. Its financial health (net savings, treasury surplus, loans taken and repaid). Also what each approved to spend at the start of the year, already with the 2026 budget, against what it ended up spending. Data from the Ministry of Finance (CONPREL).
+- **Councils of Spain:** what every town council actually spent since 2014, per person, how much of its budget it got to spend, and how it compares with councils of a similar size in its region; Andalusian ones also by area and chapter. Its financial health (net savings, treasury surplus, loans taken and repaid). Also what each approved to spend at the start of the year, already with the 2026 budget, against what it ended up spending. Data from the Ministry of Finance (CONPREL).
 - **Compare councils:** up to four Andalusian councils side by side, area by area, per person.
 - **Downloads and status:** all the stored history as CSV (`/datos/`) and a page that says whether each source is up to date (`/estado/`). Amounts can be shown after inflation (INE's CPI).
 - **Cercanías now:** where every Cercanías train in Málaga, Sevilla and Cádiz is and how late it runs, from Renfe's real-time data. The bus consortia publish timetables only, not positions.
@@ -64,7 +64,7 @@ uv run python manage.py check_forecasts    # how right the car park forecast has
 uv run python manage.py import_budgets     # budgets since 2011 (once a week)
 uv run python manage.py import_prices      # INE's CPI, to show amounts after inflation (once a week)
 uv run python manage.py import_transport   # metropolitan bus lines and stops (once a week)
-uv run python manage.py import_accounts    # Andalusian councils' accounts and initial budgets, last two years (needs mdbtools; --all for every year since 2014)
+uv run python manage.py import_accounts    # accounts and initial budgets of every council in Spain, last two years (needs mdbtools; --all for every year since 2014)
 ```
 
 `collect` exits with an error if any source fails, so a scheduled job shows red.
@@ -85,11 +85,11 @@ The site is published on [Vercel](https://vercel.com) ([decision 0007](docs/deci
 Collection runs on GitHub Actions ([`collect.yml`](.github/workflows/collect.yml)) every 5 minutes and writes to Neon. To turn it on:
 
 1. Create a [Neon](https://neon.tech) project (free plan, no card) and copy its connection string.
-2. In the repository, *Settings → Secrets and variables → Actions*: add the `DATABASE_URL` secret and the `COLLECT_ENABLED` variable set to `true`. That also turns on, on Mondays, the "Near you" layers, the budgets and the metropolitan buses ([`weekly.yml`](.github/workflows/weekly.yml)), and every month the Andalusian councils' accounts ([`accounts.yml`](.github/workflows/accounts.yml)). The first time, run that one by hand (*Actions → Andalusian accounts → Run workflow*) with `years` set to `all`: it takes about an hour.
+2. In the repository, *Settings → Secrets and variables → Actions*: add the `DATABASE_URL` secret and the `COLLECT_ENABLED` variable set to `true`. That also turns on, on Mondays, the "Near you" layers, the budgets and the metropolitan buses ([`weekly.yml`](.github/workflows/weekly.yml)), and every month the councils' accounts ([`accounts.yml`](.github/workflows/accounts.yml)). The first time, run that one by hand (*Actions → Council accounts → Run workflow*) with `years` set to `all`: it takes about an hour.
 3. The repository must be public for unlimited Actions minutes.
 
 ## Data and licence
 
-Data: © Ayuntamiento de Málaga, [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Andalusian councils' accounts: Ministry of Finance, [CONPREL](https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL). Cercanías: Renfe, [data.renfe.com](https://data.renfe.com/), under CC BY 4.0. Metropolitan buses: information provided by the [open data portal of the Red de Consorcios de Transporte de Andalucía](https://api.ctan.es/).
+Data: © Ayuntamiento de Málaga, [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Councils' accounts: Ministry of Finance, [CONPREL](https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL). Cercanías: Renfe, [data.renfe.com](https://data.renfe.com/), under CC BY 4.0. Metropolitan buses: information provided by the [open data portal of the Red de Consorcios de Transporte de Andalucía](https://api.ctan.es/).
 
 Code: [MIT](LICENSE).

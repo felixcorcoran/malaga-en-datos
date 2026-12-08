@@ -103,11 +103,9 @@ def imports() -> list[Imported]:
     return [
         Imported("Cerca de ti", places["when"], f"{places['n']} puntos"),
         Imported("Presupuestos de Málaga", budgets["when"], f"{budgets['n']} años"),
+        Imported("Cuentas de los ayuntamientos", accounts["when"], f"{accounts['n']} años"),
         Imported(
-            "Cuentas de los ayuntamientos andaluces", accounts["when"], f"{accounts['n']} años"
-        ),
-        Imported(
-            "Presupuestos iniciales de los ayuntamientos andaluces",
+            "Presupuestos iniciales de los ayuntamientos",
             initial["when"],
             f"{initial['n']} años",
         ),

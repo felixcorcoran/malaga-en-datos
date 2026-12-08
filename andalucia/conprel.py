@@ -6,7 +6,8 @@ settled accounts of every local entity in Spain:
 https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL
 
 The tables used here, as the methodology describes them:
-- tb_Provincias: province code, name and autonomous community (CCAA). Andalucía is "01".
+- tb_CCAA: autonomous community code and name. Andalucía is "01".
+- tb_Provincias: province code, name and autonomous community (CCAA).
 - tb_inventario: one row per entity and dependent body. ``codbdgel`` is
   PPMMMXXNNN: province, municipality (together the INE code), entity type
   ("AA" is a town council) and an ordinal. The row whose ``idente`` equals its
@@ -74,9 +75,16 @@ def exists_form(year: int, data: str = SETTLED) -> dict[str, str]:
 
 
 @dataclass(frozen=True)
+class Region:
+    code: str
+    name: str
+
+
+@dataclass(frozen=True)
 class Province:
     code: str
     name: str
+    region: str
 
 
 @dataclass(frozen=True)
@@ -124,8 +132,13 @@ def tidy_name(name: str) -> str:
 
 
 def tidy_province(name: str) -> str:
-    """ "Cádiz      " -> "Cádiz"; "Alicante / Alacant" stays as is."""
-    return " ".join(name.split())
+    """ "Cádiz      " -> "Cádiz"; "Coruña, A" -> "A Coruña"; "Alicante / Alacant" stays."""
+    name = " ".join(name.split())
+    if ", " in name:
+        base, article = name.rsplit(", ", 1)
+        if len(article.split()) == 1:
+            return f"{article} {base}"
+    return name
 
 
 def money(text: str) -> Decimal:
@@ -135,11 +148,18 @@ def money(text: str) -> Decimal:
         raise ValueError(text) from error
 
 
-def read_provinces(rows: Iterable[Row], region: str = ANDALUCIA) -> list[Province]:
+def read_regions(rows: Iterable[Row]) -> list[Region]:
+    """ "Cdad. Foral de Navarra" -> "Comunidad Foral de Navarra"."""
     return [
-        Province(r["Provincia"].strip(), tidy_province(r["Nombre"]))
+        Region(r["CCAA"].strip(), " ".join(r["Nombre"].split()).replace("Cdad. ", "Comunidad "))
         for r in rows
-        if r["CCAA"].strip() == region
+    ]
+
+
+def read_provinces(rows: Iterable[Row]) -> list[Province]:
+    return [
+        Province(r["Provincia"].strip(), tidy_province(r["Nombre"]), r["CCAA"].strip())
+        for r in rows
     ]
 
 

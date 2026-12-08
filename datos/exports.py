@@ -88,12 +88,14 @@ def bus_rows(year: int, month: int) -> Iterator[list[Any]]:
 
 
 def accounts_rows(year: AccountsYear) -> Iterator[list[Any]]:
-    """One row per council: totals, then committed spending by policy."""
+    """One row per council: totals, then committed spending by policy where the
+    breakdown is kept (empty elsewhere)."""
     policies = sorted(POLICIES)
     yield [
         "codigo_ine",
         "municipio",
         "provincia",
+        "comunidad_autonoma",
         "habitantes",
         "gasto_previsto",
         "gasto_realizado",
@@ -101,6 +103,11 @@ def accounts_rows(year: AccountsYear) -> Iterator[list[Any]]:
         "ingreso_realizado",
         "remanente_gastos_generales",
         "fondos_liquidos",
+        "ingresos_corrientes",
+        "gastos_corrientes",
+        "intereses",
+        "prestamos_devueltos",
+        "prestamos_recibidos",
         *(f"politica_{code}" for code in policies),
     ]
     spent: dict[int, dict[str, Any]] = {}
@@ -110,15 +117,16 @@ def accounts_rows(year: AccountsYear) -> Iterator[list[Any]]:
         spent.setdefault(accounts_id, {})[code] = executed
     rows = (
         Accounts.objects.filter(year=year)
-        .select_related("municipality__province")
+        .select_related("municipality__province__region")
         .order_by("municipality__code")
     )
     for a in rows:
-        by_policy = spent.get(a.pk, {})
+        by_policy = spent.get(a.pk)
         yield [
             a.municipality.code,
             a.municipality.name,
             a.municipality.province.name,
+            a.municipality.province.region.name,
             a.population,
             a.planned_spending,
             a.spent,
@@ -126,5 +134,14 @@ def accounts_rows(year: AccountsYear) -> Iterator[list[Any]]:
             a.income,
             "" if a.treasury_surplus is None else a.treasury_surplus,
             "" if a.cash is None else a.cash,
-            *(by_policy.get(code, 0) for code in policies),
+            a.current_income,
+            a.current_spending,
+            a.interest,
+            a.repaid,
+            a.borrowed,
+            *(
+                ("" for _ in policies)
+                if by_policy is None
+                else (by_policy.get(code, 0) for code in policies)
+            ),
         ]

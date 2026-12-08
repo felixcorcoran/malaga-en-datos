@@ -83,13 +83,16 @@ def test_downloads(client: Client, history: CarPark) -> None:
 @pytest.mark.django_db
 def test_accounts_download(client: Client) -> None:
     store_year(2024, "https://x/2024", table)
-    response = client.get("/datos/andalucia/2024.csv")
+    response = client.get("/datos/municipios/2024.csv")
     lines = b"".join(response.streaming_content).decode().splitlines()  # type: ignore[attr-defined]
-    assert lines[0].startswith("codigo_ine,municipio,provincia,habitantes")
-    assert lines[1].startswith("29003,Alfarnate,Málaga,1046,")
+    assert lines[0].startswith("codigo_ine,municipio,provincia,comunidad_autonoma,habitantes")
+    assert lines[1].startswith("29003,Alfarnate,Málaga,Andalucía,1046,")
     assert ",1146855.96,1697580.64," in lines[1]  # treasury surplus and cash
-    assert len(lines) == 3
-    assert client.get("/datos/andalucia/2001.csv").status_code == 404
+    assert lines[3].startswith("43177,Vinebre,Tarragona,Cataluña,")
+    assert lines[3].endswith(",,,")  # no breakdown by policy outside Andalucía
+    assert len(lines) == 4
+    assert client.get("/datos/andalucia/2024.csv").status_code == 200  # the old address
+    assert client.get("/datos/municipios/2001.csv").status_code == 404
 
 
 @pytest.mark.django_db
@@ -103,7 +106,7 @@ def test_robots_and_sitemap(client: Client, history: CarPark) -> None:
     store_year(2024, "https://x/2024", table)
     assert "Sitemap: http://testserver/sitemap.xml" in client.get("/robots.txt").content.decode()
     sitemap = client.get("/sitemap.xml").content.decode()
-    assert "http://testserver/andalucia/29067/" in sitemap
+    assert "http://testserver/municipios/29067/" in sitemap
     assert "http://testserver/aparcamientos/cr/" in sitemap
 
 
@@ -157,8 +160,8 @@ def test_finds_councils_by_code_or_name() -> None:
 def test_compare_page(client: Client) -> None:
     store_year(2024, "https://x/2024", table)
     PriceIndex.objects.create(year=2024, value=Decimal(100), months=12)
-    page = client.get("/andalucia/comparar/?m=29067&m=Alfarnate&m=Nada").content.decode()
+    page = client.get("/municipios/comparar/?m=29067&m=Alfarnate&m=Nada").content.decode()
     assert "No encuentro «Nada»" in page and "Seguridad y movilidad ciudadana" in page
-    assert client.get("/andalucia/comparar/").status_code == 200
-    assert client.get("/andalucia/comparar/?m=29067&anio=1999").status_code == 404
-    assert client.get("/andalucia/29067/?euros=constantes").status_code == 200
+    assert client.get("/municipios/comparar/").status_code == 200
+    assert client.get("/municipios/comparar/?m=29067&anio=1999").status_code == 404
+    assert client.get("/municipios/29067/?euros=constantes").status_code == 200
