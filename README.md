@@ -8,11 +8,11 @@ El portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publica có
 
 ## Estado
 
-**Fase 1 (esta):** recogida de datos. Aparcamientos y autobuses, cada 5 minutos, con registro de cada intento.
+- **Recogida:** aparcamientos y autobuses, cada 5 minutos, con registro de cada intento. Funcionando desde el 8 de diciembre de 2026.
+- **Moverse:** plazas libres ahora en cada aparcamiento, autobuses por línea en un mapa, y cada día comparado con un día normal de la misma semana.
 
 Después vendrán:
 
-- **Moverse**: ocupación de aparcamientos por hora y día de la semana, autobuses por línea.
 - **Cerca de ti**: qué hay alrededor de un punto del mapa (GeoDjango y PostGIS).
 - **En qué gasta el Ayuntamiento**: contratos y presupuestos.
 - **El día a día**: el resto de conjuntos de datos que merezcan la pena.
@@ -40,7 +40,7 @@ Con Docker:
 docker compose up --build
 ```
 
-Levanta Django en http://localhost:8000, Postgres con PostGIS (puerto 5433), Redis, un worker de Celery y Celery beat, que recoge los datos cada 5 minutos. El admin está en `/admin` (crea un usuario con `docker compose exec web python manage.py createsuperuser`).
+Levanta la web en http://localhost:8000, Postgres con PostGIS (puerto 5433), Redis, un worker de Celery y Celery beat, que recoge los datos cada 5 minutos. El admin está en `/admin` (crea un usuario con `docker compose exec web python manage.py createsuperuser`).
 
 Sin Docker, con [uv](https://docs.astral.sh/uv/) y un Postgres propio:
 

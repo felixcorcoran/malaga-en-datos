@@ -8,11 +8,11 @@ The portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publishes 
 
 ## Status
 
-**Phase 1 (this one):** collection. Car parks and buses, every 5 minutes, with every attempt recorded.
+- **Collection:** car parks and buses, every 5 minutes, with every attempt recorded. Running since 8 December 2026.
+- **Getting around (Moverse):** free spaces now in each car park, buses per line on a map, and each day compared with a normal day of the same weekday.
 
 Next:
 
-- **Getting around**: car park occupancy by hour and weekday, buses per line.
 - **Near you**: what is around a point on the map (GeoDjango and PostGIS).
 - **Where the council spends**: contracts and budgets.
 - **Day to day**: the rest of the datasets worth showing.
@@ -40,7 +40,7 @@ With Docker:
 docker compose up --build
 ```
 
-This starts Django on http://localhost:8000, Postgres with PostGIS (port 5433), Redis, a Celery worker and Celery beat, which collects every 5 minutes. The admin is at `/admin` (create a user with `docker compose exec web python manage.py createsuperuser`).
+This starts the site on http://localhost:8000, Postgres with PostGIS (port 5433), Redis, a Celery worker and Celery beat, which collects every 5 minutes. The admin is at `/admin` (create a user with `docker compose exec web python manage.py createsuperuser`).
 
 Without Docker, with [uv](https://docs.astral.sh/uv/) and your own Postgres:
 

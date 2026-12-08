@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Málaga, contada con sus propios datos</h1>
+  <p class="lead">El Ayuntamiento publica cómo está la ciudad ahora mismo y lo sobrescribe cada pocos minutos. Aquí se guarda, para ver cómo cambia a lo largo del día y de la semana.</p>
+</section>
+
+<section class="cards" aria-label="Ahora mismo">
+  <a class="card" href="{% url 'car_parks' %}">
+    <h2>Aparcamientos</h2>
+    {% if car_parks.observed_at %}
+    <p class="big">{{ free_total }}</p>
+    <p>plazas libres en {{ car_parks.rows|length }} aparcamientos municipales</p>
+    {% else %}<p>Todavía no hay datos.</p>{% endif %}
+  </a>
+  <a class="card" href="{% url 'buses' %}">
+    <h2>Autobuses de la EMT</h2>
+    {% if buses.observed_at %}
+    <p class="big">{{ buses.rows|length }}</p>
+    <p>autobuses en la calle, en {{ line_count }} líneas</p>
+    {% else %}<p>Todavía no hay datos.</p>{% endif %}
+  </a>
+  <div class="card soon">
+    <h2>Cerca de ti</h2>
+    <p>Fuentes, desfibriladores, wifi municipal y aparcamientos de bici alrededor de cualquier punto.</p>
+    <p class="muted">Próximamente</p>
+  </div>
+  <div class="card soon">
+    <h2>En qué gasta el Ayuntamiento</h2>
+    <p>Los presupuestos municipales desde 2011, por áreas y año a año.</p>
+    <p class="muted">Próximamente</p>
+  </div>
+</section>
+{% endblock %}

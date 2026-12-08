@@ -26,6 +26,10 @@ class CarPark(models.Model):
     def __str__(self) -> str:
         return self.name or self.code
 
+    @property
+    def label(self) -> str:
+        return self.name or f"Aparcamiento {self.code}"
+
 
 class CarParkReading(models.Model):
     car_park = models.ForeignKey(CarPark, on_delete=models.CASCADE, related_name="readings")

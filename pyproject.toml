@@ -10,6 +10,7 @@ dependencies = [
     "gunicorn>=27.0.1",
     "httpx>=0.29.0",
     "psycopg[binary]>=3.3",
+    "whitenoise>=6.12.0",
 ]
 
 [dependency-groups]
@@ -24,6 +25,8 @@ dev = [
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
 addopts = "--no-migrations -q"
+# Whitenoise looks for collected static files, which tests do not need.
+filterwarnings = ["ignore:No directory at:UserWarning"]
 
 [tool.ruff]
 line-length = 100
