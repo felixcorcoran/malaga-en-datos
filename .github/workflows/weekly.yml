@@ -48,6 +48,8 @@ jobs:
       - run: uv sync --locked --no-dev
       - run: echo "DJANGO_SECRET_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - run: uv run python manage.py import_budgets
+      # The CPI behind "euros de <year>" on the budget pages.
+      - run: uv run python manage.py import_prices
 
   transport:
     runs-on: ubuntu-latest

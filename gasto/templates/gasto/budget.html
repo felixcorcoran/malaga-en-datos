@@ -8,9 +8,9 @@
 <p class="muted">Todavía no se han cargado los presupuestos.</p>
 {% else %}
 <nav class="chips" aria-label="Año">
-  {% for y in years %}<a href="?anio={{ y.year }}"{% if y.year == budget.year.year %} aria-current="page"{% endif %}>{{ y.year }}</a>{% endfor %}
+  {% for y in years %}<a href="?anio={{ y.year }}{% if real %}&amp;euros=constantes{% endif %}"{% if y.year == budget.year.year %} aria-current="page"{% endif %}>{{ y.year }}</a>{% endfor %}
 </nav>
-<p class="lead">Presupuesto aprobado para {{ budget.year.year }}: el Ayuntamiento prevé gastar <strong>{{ budget.spending|millions }}</strong>{% if budget.previous %} ({{ budget.change|change }} respecto a {{ budget.previous.year }}, cuando fueron {{ budget.previous_spending|millions }}){% endif %}.</p>
+<p class="lead">Presupuesto aprobado para {{ budget.year.year }}: el Ayuntamiento prevé gastar <strong>{{ budget.spending|millions }}</strong>{% if budget.previous %} ({{ budget.change|change }} respecto a {{ budget.previous.year }}, cuando fueron {{ budget.previous_spending|millions }}{% if real_change is not None %}; {{ real_change|change }} descontando la inflación{% endif %}){% endif %}.</p>
 
 <section>
   <h2>Por áreas</h2>
@@ -32,6 +32,10 @@
 
 <section>
   <h2>Año a año</h2>
+  {% if prices %}<nav class="chips" aria-label="Euros">
+    <a href="?anio={{ budget.year.year }}"{% if not real %} aria-current="page"{% endif %}>Euros de cada año</a>
+    <a href="?anio={{ budget.year.year }}&amp;euros=constantes"{% if real %} aria-current="page"{% endif %}>Euros de {{ prices.base }}</a>
+  </nav>{% endif %}
   <ul class="years" role="list">
     {% for t in totals %}
     <li{% if t.year == budget.year.year %} class="current"{% endif %}>
@@ -41,7 +45,7 @@
     </li>
     {% endfor %}
   </ul>
-  <p class="muted small">Euros de cada año, sin ajustar por inflación.</p>
+  <p class="muted small">{% if real %}Ajustado con el IPC medio de cada año (INE): lo que valdría cada presupuesto en euros de {{ prices.base }}.{% else %}Euros de cada año, sin ajustar por inflación.{% endif %}</p>
 </section>
 
 <p><a href="{% url 'council' '29067' %}">Lo que de verdad gastó, comparado con otras ciudades andaluzas →</a></p>

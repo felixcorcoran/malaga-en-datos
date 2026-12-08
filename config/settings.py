@@ -37,11 +37,14 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.sitemaps",
     "movilidad",
     "cerca",
     "gasto",
     "andalucia",
     "transporte",
+    "datos",
+    "precios",
 ]
 
 MIDDLEWARE = [
@@ -143,6 +146,7 @@ CELERY_BEAT_SCHEDULE = {
     "import-budgets": {"task": "gasto.tasks.import_budgets", "schedule": 7 * 86400.0},
     "import-accounts": {"task": "andalucia.tasks.import_accounts", "schedule": 30 * 86400.0},
     "import-transport": {"task": "transporte.tasks.import_transport", "schedule": 7 * 86400.0},
+    "import-prices": {"task": "precios.tasks.import_prices", "schedule": 7 * 86400.0},
     "prune-bus-positions": {"task": "movilidad.tasks.prune_bus_positions", "schedule": 86400.0},
 }
 

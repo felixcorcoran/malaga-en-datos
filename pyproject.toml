@@ -51,12 +51,12 @@ module = ["celery.*", "dj_database_url"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = ["movilidad.tasks", "cerca.tasks", "gasto.tasks", "andalucia.tasks", "transporte.tasks"]
+module = ["movilidad.tasks", "cerca.tasks", "gasto.tasks", "andalucia.tasks", "transporte.tasks", "precios.tasks"]
 disallow_untyped_decorators = false
 
 [[tool.mypy.overrides]]
 # ModelAdmin is generic only in the stubs; subscripting it fails at runtime.
-module = ["movilidad.admin", "cerca.admin", "gasto.admin", "andalucia.admin", "transporte.admin"]
+module = ["movilidad.admin", "cerca.admin", "gasto.admin", "andalucia.admin", "transporte.admin", "datos.sitemaps"]
 disallow_any_generics = false
 
 [tool.django-stubs]

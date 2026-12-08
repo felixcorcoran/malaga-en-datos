@@ -1,6 +1,7 @@
 """What the budget pages show: the Ayuntamiento's own budget (not its bodies and
 companies), by spending policy and by chapter, compared with the year before."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from decimal import Decimal
 
@@ -131,3 +132,12 @@ def totals_by_year() -> list[YearTotal]:
         totals.append((budget.year, total))
     top = max((t for _, t in totals if t), default=Decimal(1))
     return [YearTotal(y, t, float(t / top * 100) if t else 0.0) for y, t in totals]
+
+
+def in_euros_of(
+    totals: list[YearTotal], real: Callable[[Decimal | None, int], Decimal | None]
+) -> list[YearTotal]:
+    """The same totals after inflation, with the bars scaled again."""
+    amounts = [(t.year, real(t.spending, t.year)) for t in totals]
+    top = max((a for _, a in amounts if a), default=Decimal(1))
+    return [YearTotal(y, a, float(a / top * 100) if a else 0.0) for y, a in amounts]

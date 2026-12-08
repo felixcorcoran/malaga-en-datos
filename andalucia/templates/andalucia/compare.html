@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% load money compare %}
+{% block title %}Comparar ayuntamientos{% if chosen %}: {% for m in chosen %}{{ m.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %} · Málaga en datos{% endblock %}
+{% block description %}Compara lo que gastaron por habitante hasta cuatro ayuntamientos de Andalucía, área por área.{% endblock %}
+{% block content %}
+<p class="muted small"><a href="{% url 'councils' %}">Ayuntamientos de Andalucía</a> › Comparar</p>
+<h1>Comparar ayuntamientos</h1>
+<p class="lead">Elige hasta cuatro municipios andaluces y mira, área por área, cuánto gastó cada uno por habitante.</p>
+<form class="filters" method="get">
+  {% for m in chosen %}<label>Municipio <input name="m" value="{{ m.name }}" list="municipios"></label>{% endfor %}
+  {% for _ in slots %}<label>Municipio <input name="m" list="municipios" placeholder="Ej.: Ronda"></label>{% endfor %}
+  {% if comparison %}<input type="hidden" name="anio" value="{{ comparison.year.year }}">{% endif %}
+  <button class="button" type="submit">Comparar</button>
+  <datalist id="municipios">{% for name in names %}<option value="{{ name }}">{% endfor %}</datalist>
+</form>
+{% for text in missing %}<p class="note">No encuentro «{{ text }}». Escribe el nombre como sale en la lista o su código INE.</p>{% endfor %}
+
+{% if comparison %}
+<nav class="chips" aria-label="Año">
+  {% for y in years %}<a href="?{{ codes }}&amp;anio={{ y.year }}"{% if y.year == comparison.year.year %} aria-current="page"{% endif %}>{{ y.year }}</a>{% endfor %}
+</nav>
+{% if comparison.accounts|length < chosen|length %}<p class="note">Algún municipio no envió sus cuentas de {{ comparison.year.year }} y no sale en la tabla.</p>{% endif %}
+<div class="table-scroll">
+<table class="data compare-table">
+  <thead><tr><th scope="col">{{ comparison.year.year }}</th>{% for a in comparison.accounts %}<th scope="col" class="num"><a href="{% url 'council' a.municipality.code %}?anio={{ comparison.year.year }}">{{ a.municipality.name }}</a></th>{% endfor %}</tr></thead>
+  <tbody>
+    <tr><th scope="row">Provincia</th>{% for a in comparison.accounts %}<td class="num">{{ a.municipality.province.name }}</td>{% endfor %}</tr>
+    <tr><th scope="row">Habitantes</th>{% for a in comparison.accounts %}<td class="num">{{ a.population|thousands }}</td>{% endfor %}</tr>
+    <tr><th scope="row">Gastado</th>{% for a in comparison.accounts %}<td class="num">{{ a.spent|millions }}</td>{% endfor %}</tr>
+    <tr><th scope="row">Por habitante</th>{% for a in comparison.accounts %}<td class="num"><strong>{{ a.spent_per_person|millions }}</strong></td>{% endfor %}</tr>
+    <tr><th scope="row">De lo previsto</th>{% for a in comparison.accounts %}<td class="num">{{ a.execution|percent:0 }}</td>{% endfor %}</tr>
+  </tbody>
+  <tbody>
+    <tr><th scope="rowgroup" colspan="{{ comparison.accounts|length|add:1 }}" class="group">Gasto por habitante, por áreas</th></tr>
+    {% for row in comparison.rows %}
+    <tr>
+      <th scope="row">{{ row.name }}</th>
+      {% for v in row.values %}<td class="num">{% if v is None %}<span class="muted">—</span>{% else %}{{ v|millions }}<span class="cell-bar" aria-hidden="true"><span style="width: {{ v|share_of:row.largest }}%"></span></span>{% endif %}</td>{% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted small">Gasto realizado (obligaciones reconocidas) por habitante, en euros de {{ comparison.year.year }}. La barra compara cada municipio con el que más gastó en esa área. Fuente: CONPREL, Ministerio de Hacienda.</p>
+{% endif %}
+{% endblock %}

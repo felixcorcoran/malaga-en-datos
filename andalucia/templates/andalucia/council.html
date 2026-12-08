@@ -10,6 +10,7 @@
   {% for y in years %}<a href="?anio={{ y.year }}"{% if y.year == year.year %} aria-current="page"{% endif %}>{{ y.year }}</a>{% endfor %}
 </nav>
 <p class="lead">En {{ year.year }} el ayuntamiento gastó <strong>{{ a.spent|millions }}</strong>, <strong>{{ detail.per_person|millions }} por habitante</strong> ({{ a.population|thousands }} habitantes). Lo típico en Andalucía para municipios {{ detail.band.name }} fue {{ detail.typical_per_person|millions }} por habitante.</p>
+<p><a href="{% url 'compare' %}?m={{ municipality.code }}">Compararlo con otros municipios →</a></p>
 <p>Tenía previsto gastar {{ a.planned_spending|millions }} y llegó al <strong>{{ a.execution|percent:0 }}</strong>{% if detail.typical_execution is not None %} (lo típico en su tamaño: {{ detail.typical_execution|percent:0 }}){% endif %}. Ingresó {{ a.income|millions }}.</p>
 
 <section>
@@ -29,19 +30,23 @@
   </section>
 </div>
 
-{% if detail.history|length > 1 %}
-<section>
+{% if history|length > 1 %}
+<section id="historia">
   <h2>Año a año</h2>
+  {% if prices %}<nav class="chips" aria-label="Euros">
+    <a href="?anio={{ year.year }}#historia"{% if not real %} aria-current="page"{% endif %}>Euros de cada año</a>
+    <a href="?anio={{ year.year }}&amp;euros=constantes#historia"{% if real %} aria-current="page"{% endif %}>Euros de {{ prices.base }}</a>
+  </nav>{% endif %}
   <ul class="years" role="list">
-    {% for h in detail.history %}
-    <li{% if h.year_id == year.year %} class="current"{% endif %}>
-      <span class="y"><a href="?anio={{ h.year_id }}">{{ h.year_id }}</a></span>
-      <span class="bar" aria-hidden="true"><span style="width: {{ h.spent_per_person|share_of:detail.history_largest }}%"></span></span>
-      <span class="amount">{{ h.spent_per_person|millions }}/hab.</span>
+    {% for y, value in history %}
+    <li{% if y == year.year %} class="current"{% endif %}>
+      <span class="y"><a href="?anio={{ y }}{% if real %}&amp;euros=constantes{% endif %}">{{ y }}</a></span>
+      <span class="bar" aria-hidden="true"><span style="width: {{ value|share_of:history_largest }}%"></span></span>
+      <span class="amount">{{ value|millions }}/hab.</span>
     </li>
     {% endfor %}
   </ul>
-  <p class="muted small">Gasto por habitante en euros de cada año, sin ajustar por inflación.</p>
+  <p class="muted small">Gasto por habitante{% if real %}, ajustado con el IPC medio de cada año (INE): en euros de {{ prices.base }}{% else %} en euros de cada año, sin ajustar por inflación{% endif %}.</p>
 </section>
 {% endif %}
 

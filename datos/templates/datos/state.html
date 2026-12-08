@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load compare ago %}
+{% block title %}Estado de los datos · Málaga en datos{% endblock %}
+{% block description %}Cuándo se recogió e importó por última vez cada fuente de Málaga en datos, y qué ha fallado.{% endblock %}
+{% block content %}
+<h1>Estado de los datos</h1>
+<p class="lead">Cuándo se leyó por última vez cada fuente y qué ha fallado. Los datos de Málaga se recogen cada 5 minutos con GitHub Actions; el resto se importa cada semana o cada mes.</p>
+
+<section>
+  <h2>Recogida cada 5 minutos</h2>
+  <div class="table-scroll">
+  <table class="data">
+    <thead><tr><th scope="col">Fuente</th><th scope="col">Último dato nuevo</th><th scope="col">Último intento</th><th scope="col" class="num">Intentos en 24 h</th><th scope="col" class="num">Fallos en 24 h</th></tr></thead>
+    <tbody>
+      {% for c in collections %}
+      <tr>
+        <th scope="row">{{ c.label }}{% if c.failing %} <span class="tag bad">falla</span>{% elif c.late %} <span class="tag warn">con retraso</span>{% else %} <span class="tag ok">al día</span>{% endif %}</th>
+        <td>{{ c.last_stored.started_at|ago:now }}</td>
+        <td>{% if c.last_run %}{{ c.last_run.started_at|ago:now }} · {{ c.last_run.get_status_display }}{% else %}—{% endif %}</td>
+        <td class="num">{{ c.runs_today }}</td>
+        <td class="num">{{ c.failed_today }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% for c in collections %}{% if c.failing and c.last_run.error %}<p class="note small">{{ c.label }}: {{ c.last_run.error|truncatechars:240 }}</p>{% endif %}{% endfor %}
+  <p class="muted small">«El portal no había cambiado» no es un fallo: el Ayuntamiento aún no había publicado una lectura nueva.</p>
+</section>
+
+<section>
+  <h2>Lo guardado</h2>
+  <ul class="list" role="list">
+    {% for s in stored %}<li><span>{{ s.label }}{% if s.since %}<span class="muted small"> · desde el {{ s.since|date:"j/n/Y" }}</span>{% endif %}</span><strong>{{ s.rows|thousands }}</strong></li>{% endfor %}
+  </ul>
+</section>
+
+<section>
+  <h2>Importaciones</h2>
+  <ul class="list" role="list">
+    {% for i in imports %}<li><span>{{ i.label }}{% if i.detail %}<span class="muted small"> · {{ i.detail }}</span>{% endif %}</span><span class="muted nowrap">{{ i.when|ago:now }}</span></li>{% endfor %}
+  </ul>
+</section>
+<p><a href="{% url 'downloads' %}">Descarga los datos guardados →</a></p>
+{% endblock %}

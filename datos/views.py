@@ -1,0 +1,88 @@
+from collections.abc import Iterator
+from datetime import date
+from typing import Any
+
+from django.http import Http404, HttpRequest, HttpResponse, StreamingHttpResponse
+from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
+
+from andalucia.models import AccountsYear
+from movilidad.models import CarPark
+
+from . import exports, status
+
+
+def robots(request: HttpRequest) -> HttpResponse:
+    sitemap = request.build_absolute_uri("/sitemap.xml")
+    lines = ["User-agent: *", "Disallow: /admin/", "Disallow: /datos/*.csv$", f"Sitemap: {sitemap}"]
+    return HttpResponse("\n".join(lines) + "\n", content_type="text/plain")
+
+
+def state(request: HttpRequest) -> HttpResponse:
+    return render(
+        request,
+        "datos/state.html",
+        {
+            "collections": status.collections(),
+            "stored": status.stored(),
+            "imports": status.imports(),
+            "now": timezone.now(),
+        },
+    )
+
+
+def downloads(request: HttpRequest) -> HttpResponse:
+    today = timezone.localdate()
+    return render(
+        request,
+        "datos/downloads.html",
+        {
+            "car_parks": CarPark.objects.order_by("name", "code"),
+            "car_park_months": exports.months_since(exports.first_reading(), today),
+            "bus_months": exports.months_since(exports.first_bus_hour(), today),
+            "accounts_years": AccountsYear.objects.filter(councils__gt=0).order_by("-year"),
+        },
+    )
+
+
+def _month(text: str) -> tuple[int, int]:
+    try:
+        year, month = (int(part) for part in text.split("-"))
+    except ValueError:
+        raise Http404("Bad month") from None
+    if not (2000 <= year <= 2100 and 1 <= month <= 12):
+        raise Http404("Bad month")
+    return year, month
+
+
+def _csv(rows: Iterator[list[Any]], name: str, past: bool) -> StreamingHttpResponse:
+    response = StreamingHttpResponse(
+        exports.csv_lines(rows), content_type="text/csv; charset=utf-8"
+    )
+    response["Content-Disposition"] = f'attachment; filename="{name}"'
+    # A finished month does not change; the current one does.
+    response["Cache-Control"] = f"public, max-age={86400 if past else 300}"
+    return response
+
+
+def _is_past(year: int, month: int) -> bool:
+    today = timezone.localdate()
+    return (year, month) < (today.year, today.month)
+
+
+def car_park_csv(request: HttpRequest, code: str, month: str) -> StreamingHttpResponse:
+    car_park = get_object_or_404(CarPark, code__iexact=code)
+    year, number = _month(month)
+    rows = exports.car_park_rows(car_park, year, number)
+    return _csv(rows, f"aparcamiento-{car_park.code.lower()}-{month}.csv", _is_past(year, number))
+
+
+def buses_csv(request: HttpRequest, month: str) -> StreamingHttpResponse:
+    year, number = _month(month)
+    return _csv(exports.bus_rows(year, number), f"autobuses-{month}.csv", _is_past(year, number))
+
+
+def accounts_csv(request: HttpRequest, year: int) -> StreamingHttpResponse:
+    chosen = get_object_or_404(AccountsYear, year=year)
+    rows = exports.accounts_rows(chosen)
+    return _csv(rows, f"cuentas-ayuntamientos-andalucia-{year}.csv", year < date.today().year - 1)
