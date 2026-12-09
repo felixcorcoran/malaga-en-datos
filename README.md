@@ -6,7 +6,7 @@ El portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publica có
 
 [English](README.en.md)
 
-En marcha en **https://malaga-en-datos.vercel.app**.
+En marcha en **https://malagaendatos.felixcorcoran.es**.
 
 | Portada | Cuentas de un ayuntamiento |
 |---|---|
@@ -90,6 +90,8 @@ Las pruebas usan un servidor falso con copias de los ficheros reales; no llaman 
 ## Producción
 
 La web se publica en [Vercel](https://vercel.com) ([decisión 0007](docs/decisiones/0007-web-en-vercel.md)). Para publicarla: *Add New → Project*, importa este repositorio, y añade las variables `DJANGO_SECRET_KEY` (una cadena larga aleatoria) y `DATABASE_URL` (la conexión de Neon **con** *pooling*). Vercel detecta Django y hace el resto.
+
+Con un dominio propio (*Settings → Domains*), añade también, solo para *Production*, `DJANGO_ALLOWED_HOSTS` con el dominio (`malagaendatos.felixcorcoran.es`) y `DJANGO_CSRF_TRUSTED_ORIGINS` con su dirección (`https://malagaendatos.felixcorcoran.es`), y vuelve a desplegar. Los dominios `.vercel.app` ya los acepta sin más.
 
 La recogida corre en GitHub Actions ([`collect.yml`](.github/workflows/collect.yml)) cada 5 minutos y escribe en Neon. Para activarla:
 
