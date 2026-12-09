@@ -95,3 +95,27 @@ def test_the_newest_budget_and_newest_year_first() -> None:
     assert (plan.budget.year_id, plan.previous and plan.previous.year_id) == (2026, 2025)
     assert plan.change == 0.0 and plan.policies[0].change == 0.0
     assert [r.year for r in queries.planned_and_spent(malaga)] == [2025, 2024]
+
+
+@pytest.mark.django_db
+def test_a_file_without_provinces_uses_the_stored_ones() -> None:
+    """Presupuestos 2018 has no tb_Provincias table."""
+    store_budget_year(2026, "https://x/2026", table)
+
+    def without_provinces(name: str) -> Iterator[conprel.Row]:
+        if name == "tb_Provincias":
+            raise conprel.MissingTableError(name)
+        return table(name)
+
+    assert store_budget_year(2018, "https://x/2018", without_provinces) == 3
+
+
+@pytest.mark.django_db
+def test_a_file_without_provinces_needs_stored_ones() -> None:
+    def without_provinces(name: str) -> Iterator[conprel.Row]:
+        if name == "tb_Provincias":
+            raise conprel.MissingTableError(name)
+        return table(name)
+
+    with pytest.raises(ValueError):
+        store_budget_year(2018, "https://x/2018", without_provinces)
