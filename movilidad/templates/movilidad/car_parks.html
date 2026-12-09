@@ -2,14 +2,14 @@
 {% load static %}
 {% block title %}Aparcamientos municipales · Málaga en datos{% endblock %}
 {% block description %}Plazas libres ahora en los aparcamientos municipales de Málaga.{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}"><link rel="stylesheet" href="{% static 'vendor/maplibre/maplibre-gl.css' %}">{% endblock %}
 {% block content %}
 <h1>Aparcamientos municipales</h1>
 {% include "movilidad/_freshness.html" %}
 <div class="split">
   <ul class="list" role="list">
     {% for row in snapshot.rows %}
-    <li>
+    <li data-marker="{{ row.car_park.code|lower }}">
       <a href="{% url 'car_park' row.car_park.code|lower %}">
         <span class="name">{{ row.car_park.label }}</span>
         {% if row.car_park.address %}<span class="muted">{{ row.car_park.address }}</span>{% elif not row.car_park.in_catalogue %}<span class="muted">Sin datos en el catálogo</span>{% endif %}
@@ -20,11 +20,16 @@
     </li>
     {% endfor %}
   </ul>
-  <div id="map" class="map" aria-label="Mapa de los aparcamientos" role="region"></div>
+  <div>
+    <div id="map" class="map" aria-label="Mapa de los aparcamientos" role="region"></div>
+    <p class="legend muted"><span class="count-pin ok">50+</span> libres · <span class="count-pin few">6–49</span> · <span class="count-pin full">0–5</span> casi lleno o lleno</p>
+  </div>
 </div>
 {{ markers|json_script:"markers" }}
 {% endblock %}
 {% block scripts %}
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'vendor/maplibre/maplibre-gl.js' %}"></script>
+<script src="{% static 'vendor/maplibre/leaflet-maplibre-gl.js' %}"></script>
 <script src="{% static 'js/map.js' %}"></script>
 {% endblock %}

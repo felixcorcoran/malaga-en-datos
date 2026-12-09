@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}Autobuses de la EMT · Málaga en datos{% endblock %}
 {% block description %}Dónde están ahora los autobuses de la EMT de Málaga, línea a línea.{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}"><link rel="stylesheet" href="{% static 'vendor/maplibre/maplibre-gl.css' %}">{% endblock %}
 {% block content %}
 <h1>Autobuses de la EMT</h1>
 {% include "movilidad/_freshness.html" %}
@@ -19,5 +19,7 @@
 {% endblock %}
 {% block scripts %}
 <script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'vendor/maplibre/maplibre-gl.js' %}"></script>
+<script src="{% static 'vendor/maplibre/leaflet-maplibre-gl.js' %}"></script>
 <script src="{% static 'js/map.js' %}"></script>
 {% endblock %}
