@@ -2,7 +2,7 @@
 {% load static ago %}
 {% block title %}Cercanías {% if network %}de {{ network }} {% else %}en Andalucía {% endif %}ahora · Málaga en datos{% endblock %}
 {% block description %}Dónde está ahora cada tren de Cercanías {% if network %}de {{ network }}{% else %}de Málaga, Sevilla y Cádiz{% endif %} y cuánto retraso lleva, con los datos en tiempo real de Renfe.{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}"><link rel="stylesheet" href="{% static 'vendor/maplibre/maplibre-gl.css' %}">{% endblock %}
 {% block content %}
 <p class="muted small"><a href="{% url 'transport' %}">Transporte metropolitano</a>{% if network %} › <a href="{% url 'trains' %}">Cercanías</a>{% endif %}</p>
 <h1>Cercanías {% if network %}de {{ network }}{% else %}en Andalucía{% endif %}, ahora</h1>
@@ -38,4 +38,6 @@
 <p class="muted small">Fuente: Renfe, <a href="https://data.renfe.com/">data.renfe.com</a>, con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>.</p>
 {% endblock %}
 {% block scripts %}<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'vendor/maplibre/maplibre-gl.js' %}"></script>
+<script src="{% static 'vendor/maplibre/leaflet-maplibre-gl.js' %}"></script>
 <script src="{% static 'js/map.js' %}"></script>{% endblock %}

@@ -11,8 +11,10 @@ En marcha en **https://malagaendatos.felixcorcoran.es**.
 | Portada | Cuentas de un ayuntamiento |
 |---|---|
 | ![Portada con plazas libres y autobuses en la calle](docs/capturas/portada.png) | ![Cuentas de Málaga en 2025 comparadas con municipios de su tamaño](docs/capturas/ayuntamiento.png) |
-| **Ayuntamientos de España** | **En el móvil** |
-| ![Gasto por habitante de cada comunidad autónoma](docs/capturas/municipios.png) | <img src="docs/capturas/movil.png" alt="Ficha de Málaga en el móvil" width="260"> |
+| **Aparcamientos** | **Ayuntamientos de España** |
+| ![Plazas libres de cada aparcamiento municipal, en lista y en el mapa](docs/capturas/aparcamientos.png) | ![Gasto por habitante de cada comunidad autónoma](docs/capturas/municipios.png) |
+
+**En el móvil**<br><img src="docs/capturas/movil.png" alt="Ficha de Málaga en el móvil" width="260">
 
 ## Estado
 

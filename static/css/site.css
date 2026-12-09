@@ -72,6 +72,21 @@ a.card:hover { border-color: var(--accent); }
 @media (min-width: 860px) { .split { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; } .split .map { position: sticky; top: 16px; } }
 .map { height: 420px; border-radius: var(--radius); border: 1px solid var(--line); z-index: 0; }
 .map.wide { height: 360px; margin: 16px 0; }
+.map .leaflet-control-attribution { font-size: 10px; }
+.count-marker { background: none; border: 0; }
+.count-pin { position: absolute; left: 0; top: 0; transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, 0px))) scale(var(--scale, 1)); min-width: 1.9em; padding: 2px 6px; border-radius: 999px; border: 2px solid #fff; font: 700 12px/1.2 system-ui, sans-serif; text-align: center; color: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); white-space: nowrap; transition: transform 0.15s; }
+.count-pin.ok, .count-dot.ok { background: #15803d; }
+.count-pin.few, .count-dot.few { background: #b45309; }
+.count-pin.full, .count-dot.full { background: #b91c1c; }
+.count-pin.none, .count-dot.none { background: #78716c; }
+.count-dot, .count-leg { position: absolute; left: 0; top: 0; display: none; }
+.count-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; border: 1.5px solid #fff; box-sizing: border-box; }
+.count-leg { width: var(--leg, 0); height: 1.5px; margin-top: -0.75px; background: #57534e; transform-origin: 0 50%; transform: rotate(var(--angle, 0)); }
+.count-marker.moved .count-dot, .count-marker.moved .count-leg { display: block; }
+.count-marker.active { --scale: 1.2; }
+.legend { font-size: 0.85rem; margin: 8px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.legend .count-pin { position: static; transform: none; display: inline-block; font-size: 11px; padding: 1px 6px; border-width: 1px; box-shadow: none; }
+.list li.active { background: var(--bg, rgb(0 0 0 / 0.03)); }
 
 .list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
 .list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }

@@ -25,6 +25,22 @@ def home(request: HttpRequest) -> HttpResponse:
     )
 
 
+# Free spaces at or under FEW_SPACES read as "almost full" on the map; under
+# SOME_SPACES, as "few". The open data gives no capacity, so these are plain counts.
+FEW_SPACES = 5
+SOME_SPACES = 50
+
+
+def space_level(free: int | None) -> str:
+    if free is None:
+        return "none"
+    if free <= FEW_SPACES:
+        return "full"
+    if free < SOME_SPACES:
+        return "few"
+    return "ok"
+
+
 def car_parks(request: HttpRequest) -> HttpResponse:
     snapshot = queries.car_parks_now()
     markers = [
@@ -34,6 +50,9 @@ def car_parks(request: HttpRequest) -> HttpResponse:
             "label": f"{row.car_park.label}: "
             + ("sin datos" if row.free_spaces is None else f"{row.free_spaces} libres"),
             "url": reverse("car_park", args=[row.car_park.code.lower()]),
+            "id": row.car_park.code.lower(),
+            "count": "—" if row.free_spaces is None else str(row.free_spaces),
+            "level": space_level(row.free_spaces),
         }
         for row in snapshot.rows
         if row.car_park.latitude and row.car_park.longitude

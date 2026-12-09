@@ -11,8 +11,10 @@ Live at **https://malagaendatos.felixcorcoran.es**.
 | Home | A council's accounts |
 |---|---|
 | ![Home with free spaces and buses on the street](docs/capturas/portada.png) | ![Málaga's 2025 accounts against councils of its size](docs/capturas/ayuntamiento.png) |
-| **Councils of Spain** | **On a phone** |
-| ![Spending per person in each region](docs/capturas/municipios.png) | <img src="docs/capturas/movil.png" alt="Málaga's page on a phone" width="260"> |
+| **Car parks** | **Councils of Spain** |
+| ![Free spaces in each municipal car park, as a list and on a map](docs/capturas/aparcamientos.png) | ![Spending per person in each region](docs/capturas/municipios.png) |
+
+**On a phone**<br><img src="docs/capturas/movil.png" alt="Málaga's page on a phone" width="260">
 
 ## Status
 

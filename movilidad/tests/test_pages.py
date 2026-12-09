@@ -116,3 +116,13 @@ def test_every_page_answers(cervantes: CarPark) -> None:
         assert text in response.content.decode(), url
     assert client.get("/aparcamientos/xx/").status_code == 404
     assert client.get("/autobuses/linea/99/").status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("free", "level"),
+    [(None, "none"), (0, "full"), (5, "full"), (6, "few"), (49, "few"), (50, "ok")],
+)
+def test_car_park_map_colours_by_free_spaces(free: int | None, level: str) -> None:
+    from movilidad.views import space_level
+
+    assert space_level(free) == level
