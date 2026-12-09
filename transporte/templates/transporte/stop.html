@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}Parada {{ stop.name }} · Málaga en datos{% endblock %}
 {% block description %}Próximas salidas y líneas de la parada {{ stop.name }} ({{ stop.area.name }}).{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}"><link rel="stylesheet" href="{% static 'vendor/maplibre/maplibre-gl.css' %}">{% endblock %}
 {% block content %}
 <p class="muted small"><a href="{% url 'transport' %}">Autobuses metropolitanos</a> › <a href="{% url 'area' stop.area.slug %}">{{ stop.area.name }}</a></p>
 <h1>{{ stop.name }}</h1>
@@ -43,4 +43,6 @@
 <p class="muted small">Fuente: información proporcionada por el <a href="https://api.ctan.es/">Portal de Datos Abiertos de la Red de Consorcios de Transporte de Andalucía</a>.</p>
 {% endblock %}
 {% block scripts %}<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'vendor/maplibre/maplibre-gl.js' %}"></script>
+<script src="{% static 'vendor/maplibre/leaflet-maplibre-gl.js' %}"></script>
 <script src="{% static 'js/map.js' %}"></script>{% endblock %}

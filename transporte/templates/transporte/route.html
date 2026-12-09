@@ -2,7 +2,7 @@
 {% load static %}
 {% block title %}Línea {{ route.code }} {{ route.name }} · Málaga en datos{% endblock %}
 {% block description %}Recorrido y paradas de la línea {{ route.code }} ({{ route.name }}) del {{ route.area.name }}.{% endblock %}
-{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}">{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'vendor/leaflet/leaflet.css' %}"><link rel="stylesheet" href="{% static 'vendor/maplibre/maplibre-gl.css' %}">{% endblock %}
 {% block content %}
 <p class="muted small"><a href="{% url 'transport' %}">Autobuses metropolitanos</a> › <a href="{% url 'area' route.area.slug %}">{{ route.area.name }}</a></p>
 <h1><span class="line-badge"{% if route.colour %} style="{{ route.badge_style }}"{% endif %}>{{ route.code }}</span> {{ route.name }}</h1>
@@ -23,4 +23,6 @@
 {% include "transporte/_source.html" %}
 {% endblock %}
 {% block scripts %}<script src="{% static 'vendor/leaflet/leaflet.js' %}"></script>
+<script src="{% static 'vendor/maplibre/maplibre-gl.js' %}"></script>
+<script src="{% static 'vendor/maplibre/leaflet-maplibre-gl.js' %}"></script>
 <script src="{% static 'js/map.js' %}"></script>{% endblock %}
