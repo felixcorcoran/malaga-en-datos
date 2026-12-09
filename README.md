@@ -6,6 +6,14 @@ El portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publica có
 
 [English](README.en.md)
 
+En marcha en **https://malaga-en-datos.vercel.app**.
+
+| Portada | Cuentas de un ayuntamiento |
+|---|---|
+| ![Portada con plazas libres y autobuses en la calle](docs/capturas/portada.png) | ![Cuentas de Málaga en 2025 comparadas con municipios de su tamaño](docs/capturas/ayuntamiento.png) |
+| **Ayuntamientos de España** | **En el móvil** |
+| ![Gasto por habitante de cada comunidad autónoma](docs/capturas/municipios.png) | <img src="docs/capturas/movil.png" alt="Ficha de Málaga en el móvil" width="260"> |
+
 ## Estado
 
 - **Recogida:** aparcamientos y autobuses, cada 5 minutos, con registro de cada intento. Funcionando desde el 8 de diciembre de 2026.

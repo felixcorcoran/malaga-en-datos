@@ -7,6 +7,10 @@
   var data = document.getElementById("markers");
   if (!element || !window.L) return;
   var markers = data ? JSON.parse(data.textContent) || [] : [];
+  // Leaflet guesses its icon folder from its CSS, which fails once the static
+  // files carry a hash in their names; point it at the folder next to leaflet.js.
+  var script = document.querySelector('script[src*="vendor/leaflet/leaflet"]');
+  if (script) L.Icon.Default.imagePath = script.src.replace(/[^/]*$/, "images/");
   var colours = ["#c2410c", "#be123c", "#15803d", "#a16207", "#6d28d9"];
   var map = L.map(element, { scrollWheelZoom: false }).setView([36.7213, -4.4214], 13);
   L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
