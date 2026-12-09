@@ -6,6 +6,14 @@ The portal [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu) publishes 
 
 [Español](README.md)
 
+Live at **https://malagaendatos.felixcorcoran.es**.
+
+| Home | A council's accounts |
+|---|---|
+| ![Home with free spaces and buses on the street](docs/capturas/portada.png) | ![Málaga's 2025 accounts against councils of its size](docs/capturas/ayuntamiento.png) |
+| **Councils of Spain** | **On a phone** |
+| ![Spending per person in each region](docs/capturas/municipios.png) | <img src="docs/capturas/movil.png" alt="Málaga's page on a phone" width="260"> |
+
 ## Status
 
 - **Collection:** car parks and buses, every 5 minutes, with every attempt recorded. Running since 8 December 2026.
@@ -82,6 +90,8 @@ The tests use a fake server with copies of the real files; they never call the p
 ## Production
 
 The site is published on [Vercel](https://vercel.com) ([decision 0007](docs/decisiones/0007-web-en-vercel.md)). To publish it: *Add New → Project*, import this repository, and add the variables `DJANGO_SECRET_KEY` (a long random string) and `DATABASE_URL` (the Neon connection **with** pooling). Vercel detects Django and does the rest.
+
+With a custom domain (*Settings → Domains*), also add, for *Production* only, `DJANGO_ALLOWED_HOSTS` with the domain (`malagaendatos.felixcorcoran.es`) and `DJANGO_CSRF_TRUSTED_ORIGINS` with its address (`https://malagaendatos.felixcorcoran.es`), then redeploy. `.vercel.app` domains are accepted already.
 
 Collection runs on GitHub Actions ([`collect.yml`](.github/workflows/collect.yml)) every 5 minutes and writes to Neon. To turn it on:
 
