@@ -71,7 +71,7 @@ uv run python manage.py migrate
 uv run python manage.py collect            # car parks and buses
 uv run python manage.py collect buses      # buses only
 uv run python manage.py collect --prune    # and delete old positions
-uv run python manage.py collect_cruises    # cruise calls this month and next (--since 2023-01 for the history)
+uv run python manage.py collect_cruises    # cruise calls this month and next (the first time, everything since 2023)
 uv run python manage.py import_places      # "Near you" layers (once a week)
 uv run python manage.py check_forecasts    # how right the car park forecast has been (once a week)
 uv run python manage.py import_budgets     # budgets since 2011 (once a week)

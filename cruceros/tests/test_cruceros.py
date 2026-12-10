@@ -195,7 +195,16 @@ def fake_port(monkeypatch: pytest.MonkeyPatch) -> Callable[[dict[str, str]], lis
 
 
 @pytest.mark.django_db
+def test_the_first_run_fills_the_history(fake_port: Callable[[dict[str, str]], list[str]]) -> None:
+    asked = fake_port({})
+    call_command("collect_cruises")
+    assert asked[0] == "01/2023"
+    assert len(asked) > 40
+
+
+@pytest.mark.django_db
 def test_every_skips_when_read_recently(fake_port: Callable[[dict[str, str]], list[str]]) -> None:
+    _call("KNOWN", timezone.now(), timezone.now() + timedelta(hours=8))
     asked = fake_port({})
     call_command("collect_cruises", "--every", "6")
     assert len(asked) == 2

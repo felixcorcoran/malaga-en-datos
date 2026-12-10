@@ -71,7 +71,7 @@ uv run python manage.py migrate
 uv run python manage.py collect            # aparcamientos y autobuses
 uv run python manage.py collect buses      # solo autobuses
 uv run python manage.py collect --prune    # y borra posiciones antiguas
-uv run python manage.py collect_cruises    # escalas de cruceros de este mes y el siguiente (--since 2023-01 para el historial)
+uv run python manage.py collect_cruises    # escalas de cruceros de este mes y el siguiente (la primera vez, todo desde 2023)
 uv run python manage.py import_places      # capas de «Cerca de ti» (una vez a la semana)
 uv run python manage.py check_forecasts    # cuánto acierta la previsión de plazas (una vez a la semana)
 uv run python manage.py import_budgets     # presupuestos desde 2011 (una vez a la semana)
