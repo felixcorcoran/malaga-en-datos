@@ -3,7 +3,8 @@
 With --every, does nothing if it was read in the last that many hours, so it
 can run inside the five-minute collection job and still ask the port only a
 few times a day. With --since 2023-01, reads every month from then on; with no
-calls stored yet, it does that on its own, so the first run fills the history. Exits with status 1 if a month failed.
+calls stored yet, it does that on its own, so the first run fills the history.
+Exits with status 1 if a month failed.
 """
 
 from datetime import date, datetime
