@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "transporte",
     "datos",
     "precios",
+    "cruceros",
 ]
 
 MIDDLEWARE = [

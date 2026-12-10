@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load compare %}
+{% block title %}Cruceros en el puerto · Málaga en datos{% endblock %}
+{% block description %}Qué cruceros hacen escala en Málaga las próximas semanas, día a día, con su capacidad de pasajeros y horas en el puerto.{% endblock %}
+{% block content %}
+<h1>Cruceros en el puerto</h1>
+<p class="lead">Qué barcos hacen escala en Málaga las próximas semanas y cuántas personas pueden traer cada día.</p>
+<p class="note">La cifra de pasajeros es la <strong>capacidad del barco</strong>, no cuántos bajan a la ciudad. El Puerto publica las escalas del mes en curso y, a veces, del siguiente: el calendario llega unas semanas por delante.</p>
+
+{% if days %}
+<ul class="bars cruise-days" role="list">
+  {% for d in days %}
+  <li id="d{{ d.day|date:'Ymd' }}">
+    <span class="bar-label">
+      <span class="name">{{ d.day|date:"l j \d\e F"|capfirst }}{% if d.day == today %} <span class="tag ok">hoy</span>{% endif %}</span>
+      <span class="muted">{% for c in d.calls %}{{ c.name }} ({% if c.arrival_day == d.day %}llega {{ c.arrival|time:"H:i" }}{% else %}en puerto{% endif %}{% if c.departure|date:"Ymd" == d.day|date:"Ymd" %}, sale {{ c.departure|time:"H:i" }}{% endif %}{% if c.passengers is None %}, sin capacidad publicada{% endif %}){% if not forloop.last %} · {% endif %}{% endfor %}</span>
+    </span>
+    <span class="bar-figures">
+      <span class="amount">{{ d.passengers|thousands }}</span>
+      <span class="muted">pasajeros · {{ d.calls|length }} barco{{ d.calls|length|pluralize }}</span>
+    </span>
+    <span class="bar" aria-hidden="true"><span style="width: {{ d.passengers|share_of:busiest }}%"></span></span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">No hay escalas publicadas para las próximas semanas{% if not summary.last_read %} o todavía no se ha leído la previsión del Puerto{% endif %}.</p>
+{% endif %}
+
+<section>
+  <h2>Para qué se guardan</h2>
+  <p>Cada escala se guarda junto con la ocupación de los aparcamientos de esos días. Con el tiempo, eso permitirá ver si los días de cruceros se notan en el centro y avisar con antelación de los días más llenos. {% if summary.calls %}Llevamos {{ summary.calls|thousands }} escala{{ summary.calls|pluralize }} guardada{{ summary.calls|pluralize }}{% if summary.since %}, la primera de {{ summary.since|date:"F \d\e Y" }}{% endif %}.{% endif %}</p>
+  <p class="muted small">Fuente: <a href="{{ source }}">previsión de cruceros de la Autoridad Portuaria de Málaga</a>{% if summary.last_read %}, leída por última vez el {{ summary.last_read.fetched_at|date:"j \d\e F \a \l\a\s H:i" }}{% endif %}.</p>
+</section>
+{% endblock %}

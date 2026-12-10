@@ -57,7 +57,7 @@ disallow_untyped_decorators = false
 
 [[tool.mypy.overrides]]
 # ModelAdmin is generic only in the stubs; subscripting it fails at runtime.
-module = ["movilidad.admin", "cerca.admin", "gasto.admin", "andalucia.admin", "transporte.admin", "datos.sitemaps"]
+module = ["movilidad.admin", "cerca.admin", "gasto.admin", "andalucia.admin", "transporte.admin", "cruceros.admin", "datos.sitemaps"]
 disallow_any_generics = false
 
 [tool.django-stubs]

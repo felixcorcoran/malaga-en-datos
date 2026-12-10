@@ -8,6 +8,7 @@ from django.utils import timezone
 
 from andalucia.models import AccountsYear, InitialBudgetYear
 from cerca.models import Place
+from cruceros.models import CruiseCall, CruiseFetch
 from gasto.models import BudgetYear
 from movilidad.models import (
     BusLineHour,
@@ -85,10 +86,12 @@ def stored() -> list[Stored]:
     readings = CarParkReading.objects.aggregate(n=Count("id"), since=Min("observed_at"))
     hours = BusLineHour.objects.aggregate(n=Count("id"), since=Min("hour"))
     positions = BusPosition.objects.aggregate(n=Count("id"), since=Min("observed_at"))
+    calls = CruiseCall.objects.aggregate(n=Count("id"), since=Min("first_seen"))
     return [
         Stored("Lecturas de aparcamientos", readings["n"], readings["since"]),
         Stored("Resúmenes por línea y hora (EMT)", hours["n"], hours["since"]),
         Stored("Posiciones de autobús (últimos 30 días)", positions["n"], positions["since"]),
+        Stored("Escalas de cruceros", calls["n"], calls["since"]),
     ]
 
 
@@ -100,6 +103,9 @@ def imports() -> list[Imported]:
     feed = FeedImport.objects.order_by("-imported_at").first()
     stations = Station.objects.count()
     scores = ForecastScore.objects.aggregate(n=Count("car_park"), when=Max("checked_at"))
+    cruises = (
+        CruiseFetch.objects.filter(status=CruiseFetch.Status.STORED).order_by("-fetched_at").first()
+    )
     return [
         Imported("Cerca de ti", places["when"], f"{places['n']} puntos"),
         Imported("Presupuestos de Málaga", budgets["when"], f"{budgets['n']} años"),
@@ -122,5 +128,10 @@ def imports() -> list[Imported]:
         ),
         Imported(
             "Acierto de la previsión de plazas", scores["when"], f"{scores['n']} aparcamientos"
+        ),
+        Imported(
+            "Previsión de cruceros del Puerto",
+            cruises.fetched_at if cruises else None,
+            f"{cruises.calls} escalas en {cruises.month:%m/%Y}" if cruises else "",
         ),
     ]

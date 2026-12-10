@@ -18,7 +18,7 @@ class Pages(Sitemap):
     def items(self) -> list[str]:
         return [
             "home", "car_parks", "buses", "near", "budget", "councils",
-            "compare", "transport", "trains", "downloads", "state", "about",
+            "compare", "transport", "trains", "cruises", "downloads", "state", "about",
         ]  # fmt: skip
 
     def location(self, item: str) -> str:
