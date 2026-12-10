@@ -195,24 +195,59 @@ def fake_port(monkeypatch: pytest.MonkeyPatch) -> Callable[[dict[str, str]], lis
 
 
 @pytest.mark.django_db
-def test_the_first_run_fills_the_history(fake_port: Callable[[dict[str, str]], list[str]]) -> None:
+def test_history_fills_a_few_months_per_run(
+    fake_port: Callable[[dict[str, str]], list[str]],
+) -> None:
     asked = fake_port({})
-    call_command("collect_cruises")
-    assert asked[0] == "01/2023"
-    assert len(asked) > 40
+    today = timezone.localdate()
+    now, following = f"{today:%m/%Y}", f"{collect.next_month(today):%m/%Y}"
+    call_command("collect_cruises", "--every", "6")
+    assert asked == [
+        now,
+        following,
+        "01/2023",
+        "02/2023",
+        "03/2023",
+        "04/2023",
+        "05/2023",
+        "06/2023",
+    ]
+    asked.clear()
+    call_command("collect_cruises", "--every", "6")
+    assert asked == ["07/2023", "08/2023", "09/2023", "10/2023", "11/2023", "12/2023"]
+    past = len(collect.months_between(collect.HISTORY_START, today)) - 1
+    runs = 0
+    while True:
+        asked.clear()
+        call_command("collect_cruises", "--every", "6")
+        if not asked:
+            break
+        runs += 1
+    assert runs == -(-(past - 12) // 6)
+    assert CruiseFetch.objects.filter(status=CruiseFetch.Status.STORED).count() == past + 2
 
 
 @pytest.mark.django_db
-def test_every_skips_when_read_recently(fake_port: Callable[[dict[str, str]], list[str]]) -> None:
-    _call("KNOWN", timezone.now(), timezone.now() + timedelta(hours=8))
+def test_every_skips_this_month_when_read_recently(
+    fake_port: Callable[[dict[str, str]], list[str]],
+) -> None:
     asked = fake_port({})
-    call_command("collect_cruises", "--every", "6")
+    call_command("collect_cruises", "--every", "6", "--history", "0")
     assert len(asked) == 2
-    call_command("collect_cruises", "--every", "6")
+    call_command("collect_cruises", "--every", "6", "--history", "0")
     assert len(asked) == 2
     CruiseFetch.objects.update(fetched_at=timezone.now() - timedelta(hours=7))
-    call_command("collect_cruises", "--every", "6")
+    call_command("collect_cruises", "--every", "6", "--history", "0")
     assert len(asked) == 4
+
+
+@pytest.mark.django_db
+def test_a_failed_past_month_waits_before_trying_again() -> None:
+    today = date(2026, 12, 10)
+    collect.collect(server({"01/2023": "broken"}), today=today, history=1)
+    assert collect.missing_history(today, 1) == [date(2023, 2, 1)]
+    CruiseFetch.objects.update(fetched_at=timezone.now() - timedelta(hours=7))
+    assert collect.missing_history(today, 1) == [date(2023, 1, 1)]
 
 
 @pytest.mark.django_db
@@ -220,7 +255,7 @@ def test_command_fails_when_the_port_does(fake_port: Callable[[dict[str, str]], 
     today = timezone.localdate()
     fake_port({f"{today:%m/%Y}": "broken"})
     with pytest.raises(CommandError):
-        call_command("collect_cruises")
+        call_command("collect_cruises", "--history", "0")
 
 
 def test_since_must_be_a_month() -> None:
