@@ -1,7 +1,8 @@
 """Read the port's forecast for this month and the next, and keep every call.
 
-The port also answers for past months (back to 2023 at least), which is how the
-history is filled the first time: `collect_cruises --since 2023-01`.
+The port also answers for past months (back to 2023 at least). Those are read a
+few at a time, on each run, until every month since HISTORY_START is stored:
+one run asking for four years would not fit in the five-minute job.
 """
 
 import logging
@@ -16,6 +17,9 @@ from .models import CruiseCall, CruiseFetch
 
 log = logging.getLogger(__name__)
 Status = CruiseFetch.Status
+
+# The port answers for past months back to here at least.
+HISTORY_START = date(2023, 1, 1)
 
 
 def next_month(month: date) -> date:
@@ -36,14 +40,33 @@ def months_ahead(today: date) -> list[date]:
     return months_between(today, next_month(today))
 
 
-def recently_fetched(hours: float) -> bool:
-    """Whether the forecast was read, well or not, in the last `hours`.
+def recently_fetched(hours: float, months: list[date]) -> bool:
+    """Whether all of `months` were read, well or not, in the last `hours`.
 
     Failures count too, so a broken port page is asked once per window, not
     every five minutes.
     """
     since = timezone.now() - timedelta(hours=hours)
-    return CruiseFetch.objects.filter(fetched_at__gte=since).exists()
+    read = set(
+        CruiseFetch.objects.filter(fetched_at__gte=since, month__in=months).values_list(
+            "month", flat=True
+        )
+    )
+    return set(months) <= read
+
+
+def missing_history(today: date, limit: int, retry_hours: float = 6) -> list[date]:
+    """Past months never stored yet, oldest first, at most `limit`.
+
+    A month that failed is tried again only after `retry_hours`.
+    """
+    if limit <= 0:
+        return []
+    past = months_between(HISTORY_START, today.replace(day=1) - timedelta(days=1))
+    stored = set(CruiseFetch.objects.filter(status=Status.STORED).values_list("month", flat=True))
+    since = timezone.now() - timedelta(hours=retry_hours)
+    tried = set(CruiseFetch.objects.filter(fetched_at__gte=since).values_list("month", flat=True))
+    return [m for m in past if m not in stored and m not in tried][:limit]
 
 
 def collect_month(http: httpx.Client, month: date) -> CruiseFetch:
@@ -111,10 +134,25 @@ def withdraw_missing(calls: list[port.Call], month: date) -> int:
 
 
 def collect(
-    http: httpx.Client | None = None, today: date | None = None, since: date | None = None
+    http: httpx.Client | None = None,
+    today: date | None = None,
+    since: date | None = None,
+    every: float = 0,
+    history: int = 0,
 ) -> list[CruiseFetch]:
-    """This month and the next; from `since` on if given, to fill the history."""
+    """This month and the next, plus up to `history` past months not stored yet.
+
+    With `every`, this month and the next are skipped if read in the last that
+    many hours. With `since`, every month from then on is read, whatever is stored.
+    """
     today = today or timezone.localdate()
-    months = months_between(since, next_month(today)) if since else months_ahead(today)
+    if since:
+        months = months_between(since, next_month(today))
+    else:
+        ahead = months_ahead(today)
+        months = [] if every and recently_fetched(every, ahead) else ahead
+        months += missing_history(today, history, retry_hours=every or 6)
+    if not months:
+        return []
     with http or port.client() as client:
         return [collect_month(client, month) for month in months]

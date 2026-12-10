@@ -1,10 +1,11 @@
 """`manage.py collect_cruises`: read the port's cruise forecast once.
 
-With --every, does nothing if it was read in the last that many hours, so it
-can run inside the five-minute collection job and still ask the port only a
-few times a day. With --since 2023-01, reads every month from then on; with no
-calls stored yet, it does that on its own, so the first run fills the history.
-Exits with status 1 if a month failed.
+With --every, this month and the next are read only if they were not in the
+last that many hours, so it can run inside the five-minute collection job and
+still ask the port only a few times a day. Each run also reads up to --history
+past months not stored yet (6 by default), so the history since 2023 fills in
+over the first runs without any one of them taking long. --since reads every
+month from then on. Exits with status 1 if a month failed.
 """
 
 from datetime import date, datetime
@@ -13,10 +14,7 @@ from typing import Any
 from django.core.management.base import BaseCommand, CommandError, CommandParser
 
 from cruceros import collect
-from cruceros.models import CruiseCall, CruiseFetch
-
-# The port answers for past months back to here at least.
-HISTORY_START = date(2023, 1, 1)
+from cruceros.models import CruiseFetch
 
 
 def _month(text: str) -> date:
@@ -35,7 +33,14 @@ class Command(BaseCommand):
             type=float,
             default=0,
             metavar="HOURS",
-            help="Skip if the forecast was read less than HOURS ago.",
+            help="Skip this month and the next if read less than HOURS ago.",
+        )
+        parser.add_argument(
+            "--history",
+            type=int,
+            default=6,
+            metavar="MONTHS",
+            help="Past months not stored yet to read in this run (default 6).",
         )
         parser.add_argument(
             "--since",
@@ -45,14 +50,14 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args: Any, **options: Any) -> None:
-        if options["every"] and collect.recently_fetched(options["every"]):
-            self.stdout.write("cruises: read recently, skipped")
+        records = collect.collect(
+            since=options["since"], every=options["every"], history=options["history"]
+        )
+        if not records:
+            self.stdout.write("cruises: read recently, history complete; skipped")
             return
-        since = options["since"]
-        if since is None and not CruiseCall.objects.exists():
-            since = HISTORY_START
         failed = []
-        for record in collect.collect(since=since):
+        for record in records:
             self.stdout.write(
                 f"cruises {record.month:%Y-%m}: {record.status} "
                 f"({record.calls} calls, {record.skipped} skipped, {record.withdrawn} withdrawn)"
