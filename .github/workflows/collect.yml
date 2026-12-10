@@ -33,3 +33,6 @@ jobs:
       - run: echo "DJANGO_SECRET_KEY=$(openssl rand -hex 32)" >> "$GITHUB_ENV"
       - run: uv run python manage.py migrate --no-input
       - run: uv run python manage.py collect --prune
+      # The port's cruise forecast changes a few times a day at most: read it
+      # every six hours, not every five minutes (docs/decisiones/0021).
+      - run: uv run python manage.py collect_cruises --every 6

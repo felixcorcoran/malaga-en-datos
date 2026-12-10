@@ -29,6 +29,7 @@ Live at **https://malagaendatos.felixcorcoran.es**.
 - **Downloads and status:** all the stored history as CSV (`/datos/`) and a page that says whether each source is up to date (`/estado/`). Amounts can be shown after inflation (INE's CPI).
 - **Cercanías now:** where every Cercanías train in Málaga, Sevilla and Cádiz is and how late it runs, from Renfe's real-time data. The bus consortia publish timetables only, not positions.
 - **Share images:** every council and car park has its own link preview with its main figure.
+- **Cruise ships in port:** which ships call at Málaga in the coming weeks, day by day, with their capacity and times. Every call since 2023 is kept, to see over time whether cruise days show in the city centre.
 - **RSS alerts:** new accounts and budgets, those of each council, and the days each car park fills up, with no accounts or emails.
 - **Metropolitan buses (Bus metropolitano):** the lines and stops of Andalucía's nine metropolitan transport consortia, with their route, how many trips they run on a working day and what leaves each stop in the next hour.
 
@@ -70,6 +71,7 @@ uv run python manage.py migrate
 uv run python manage.py collect            # car parks and buses
 uv run python manage.py collect buses      # buses only
 uv run python manage.py collect --prune    # and delete old positions
+uv run python manage.py collect_cruises    # cruise calls this month and next (the first time, everything since 2023)
 uv run python manage.py import_places      # "Near you" layers (once a week)
 uv run python manage.py check_forecasts    # how right the car park forecast has been (once a week)
 uv run python manage.py import_budgets     # budgets since 2011 (once a week)
@@ -103,6 +105,6 @@ Collection runs on GitHub Actions ([`collect.yml`](.github/workflows/collect.yml
 
 ## Data and licence
 
-Data: © Ayuntamiento de Málaga, [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Councils' accounts: Ministry of Finance, [CONPREL](https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL). Cercanías: Renfe, [data.renfe.com](https://data.renfe.com/), under CC BY 4.0. Metropolitan buses: information provided by the [open data portal of the Red de Consorcios de Transporte de Andalucía](https://api.ctan.es/).
+Data: © Ayuntamiento de Málaga, [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Councils' accounts: Ministry of Finance, [CONPREL](https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL). Cercanías: Renfe, [data.renfe.com](https://data.renfe.com/), under CC BY 4.0. Metropolitan buses: information provided by the [open data portal of the Red de Consorcios de Transporte de Andalucía](https://api.ctan.es/). Cruises: the Port of Málaga's [cruise forecast](https://www.puertomalaga.com/es/prevision-cruceros/).
 
 Code: [MIT](LICENSE).

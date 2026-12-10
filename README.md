@@ -25,6 +25,7 @@ En marcha en **https://malagaendatos.felixcorcoran.es**.
 
 - **Presupuestos:** en qué prevé gastar el Ayuntamiento cada año desde 2011, por áreas y tipo de gasto, de dónde sale el dinero y cómo cambia de un año a otro.
 - **Ayuntamientos de España:** lo que de verdad gastó cada ayuntamiento desde 2014, por habitante, qué parte de lo previsto llegó a gastar y cómo queda frente a los municipios de su tamaño en su comunidad; los andaluces, también por áreas y capítulos. Su salud financiera (ahorro neto, remanente de tesorería, préstamos pedidos y devueltos). También lo que cada uno aprobó gastar al empezar el año, ya con el presupuesto de 2026, frente a lo que acabó gastando. Datos del Ministerio de Hacienda (CONPREL).
+- **Cruceros en el puerto:** qué barcos hacen escala en Málaga las próximas semanas, día a día, con su capacidad y sus horas. Se guarda cada escala desde 2023 para poder ver, con el tiempo, si los días de cruceros se notan en el centro.
 - **Avisos por RSS:** novedades de cuentas y presupuestos, las de cada ayuntamiento y los días que se llena cada aparcamiento, sin cuentas ni correos.
 - **Comparar ayuntamientos:** hasta cuatro municipios lado a lado, por habitante (los andaluces, área por área).
 - **Datos descargables y estado:** toda la historia guardada en CSV (`/datos/`) y una página que dice si cada fuente está al día (`/estado/`). Los importes se pueden ver descontando la inflación (IPC del INE).
@@ -70,6 +71,7 @@ uv run python manage.py migrate
 uv run python manage.py collect            # aparcamientos y autobuses
 uv run python manage.py collect buses      # solo autobuses
 uv run python manage.py collect --prune    # y borra posiciones antiguas
+uv run python manage.py collect_cruises    # escalas de cruceros de este mes y el siguiente (la primera vez, todo desde 2023)
 uv run python manage.py import_places      # capas de «Cerca de ti» (una vez a la semana)
 uv run python manage.py check_forecasts    # cuánto acierta la previsión de plazas (una vez a la semana)
 uv run python manage.py import_budgets     # presupuestos desde 2011 (una vez a la semana)
@@ -103,6 +105,6 @@ La recogida corre en GitHub Actions ([`collect.yml`](.github/workflows/collect.y
 
 ## Datos y licencia
 
-Datos: © Ayuntamiento de Málaga, [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu), bajo licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es). Cuentas de los ayuntamientos: Ministerio de Hacienda, [CONPREL](https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL). Cercanías: Renfe, [data.renfe.com](https://data.renfe.com/), con licencia CC BY 4.0. Bus metropolitano: información proporcionada por el [Portal de Datos Abiertos de la Red de Consorcios de Transporte de Andalucía](https://api.ctan.es/).
+Datos: © Ayuntamiento de Málaga, [datosabiertos.malaga.eu](https://datosabiertos.malaga.eu), bajo licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es). Cuentas de los ayuntamientos: Ministerio de Hacienda, [CONPREL](https://serviciostelematicosext.hacienda.gob.es/SGFAL/CONPREL). Cercanías: Renfe, [data.renfe.com](https://data.renfe.com/), con licencia CC BY 4.0. Bus metropolitano: información proporcionada por el [Portal de Datos Abiertos de la Red de Consorcios de Transporte de Andalucía](https://api.ctan.es/). Cruceros: [previsión de cruceros](https://www.puertomalaga.com/es/prevision-cruceros/) de la Autoridad Portuaria de Málaga.
 
 Código: [MIT](LICENSE).
