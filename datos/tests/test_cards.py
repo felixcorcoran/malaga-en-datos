@@ -36,7 +36,10 @@ def test_card_pages_and_the_meta_tag(client: Client) -> None:
     assert response["Content-Type"] == "image/png"
     assert "max-age=86400" in response["Cache-Control"]
     assert client.get("/compartir/municipios/99999.png").status_code == 404
-    assert client.get("/compartir/web.png").status_code == 200
+    site = client.get("/compartir/web.png")
+    assert site.status_code == 200
+    assert site["Content-Type"] == "image/png"
+    assert Image.open(io.BytesIO(site.content)).size == (1200, 630)
 
     page = client.get("/municipios/29067/").content.decode()
     assert 'content="http://testserver/compartir/municipios/29067.png"' in page
