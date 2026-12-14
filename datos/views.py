@@ -1,5 +1,6 @@
 from collections.abc import Iterator
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 from django.http import Http404, HttpRequest, HttpResponse, StreamingHttpResponse
@@ -103,14 +104,14 @@ def _png(card: cards.Card) -> HttpResponse:
     return response
 
 
+# La imagen general no se dibuja: es la de la web en el portfolio (datos/images/web.png)
+SITE_CARD = Path(__file__).resolve().parent / "images" / "web.png"
+
+
 def site_card(request: HttpRequest) -> HttpResponse:
-    return _png(
-        cards.Card(
-            kicker="Datos abiertos, guardados y explicados",
-            title="Aparcamientos, autobuses y cuentas",
-            note="Málaga y los ayuntamientos de toda España",
-        )
-    )
+    response = HttpResponse(SITE_CARD.read_bytes(), content_type="image/png")
+    response["Cache-Control"] = CARD_CACHE
+    return response
 
 
 def council_card(request: HttpRequest, code: str) -> HttpResponse:
