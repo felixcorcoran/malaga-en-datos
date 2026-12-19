@@ -174,3 +174,40 @@ def test_analytics_only_on_vercel(client: Client, settings: Any) -> None:
     assert "/_vercel/insights/script.js" not in client.get("/acerca/").content.decode()
     settings.VERCEL_ANALYTICS = True
     assert "/_vercel/insights/script.js" in client.get("/acerca/").content.decode()
+
+
+@pytest.mark.django_db
+def test_without_database_the_site_stays_up_and_recovers(client: Client, monkeypatch: Any) -> None:
+    from django.db import OperationalError
+
+    from movilidad import queries as movilidad_queries
+
+    def down(*args: Any, **kwargs: Any) -> None:
+        raise OperationalError("quota exceeded")
+
+    real = movilidad_queries.car_parks_now
+    monkeypatch.setattr(movilidad_queries, "car_parks_now", down)
+    page = client.get("/aparcamientos/")
+    assert page.status_code == 503
+    assert page["Cache-Control"] == "no-store"
+    html = page.content.decode()
+    assert "no están disponibles ahora mismo" in html
+    assert 'href="/acerca/"' in html  # the menu and the rest of the layout are still there
+
+    monkeypatch.setattr(movilidad_queries, "car_parks_now", real)
+    assert client.get("/aparcamientos/").status_code == 200
+
+
+@pytest.mark.django_db
+def test_without_database_downloads_get_a_plain_503(client: Client, monkeypatch: Any) -> None:
+    from django.db import OperationalError
+
+    from datos import views
+
+    def down(*args: Any, **kwargs: Any) -> None:
+        raise OperationalError("quota exceeded")
+
+    monkeypatch.setattr(views.exports, "bus_rows", down)
+    response = client.get("/datos/autobuses/2026-12.csv")
+    assert response.status_code == 503
+    assert response["Content-Type"].startswith("text/plain")

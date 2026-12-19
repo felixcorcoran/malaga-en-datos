@@ -3,6 +3,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
+from django.db import connection
 from django.http import Http404, HttpRequest, HttpResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
@@ -62,6 +63,9 @@ def _month(text: str) -> tuple[int, int]:
 
 
 def _csv(rows: Iterator[list[Any]], name: str, past: bool) -> StreamingHttpResponse:
+    # The rows are read while streaming, after the 200 is sent. Connect first, so
+    # a database that is down gives a clean 503 (datos.middleware) and not a cut file.
+    connection.ensure_connection()
     response = StreamingHttpResponse(
         exports.csv_lines(rows), content_type="text/csv; charset=utf-8"
     )

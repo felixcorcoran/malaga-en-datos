@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Datos no disponibles · Málaga en datos{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<article class="prose">
+<h1>Los datos no están disponibles ahora mismo</h1>
+<p>La base de datos donde se guardan los aparcamientos, los autobuses, los presupuestos y el resto de los datos no responde en este momento. La web sigue en pie y volverá a mostrarlo todo en cuanto responda, sin que tengas que hacer nada: basta con volver a cargar la página más tarde.</p>
+<p>Mientras tanto puedes leer <a href="{% url 'about' %}">de dónde salen los datos y cómo se recogen</a>, o ir directamente al <a href="https://datosabiertos.malaga.eu">portal de datos abiertos del Ayuntamiento</a>, que publica el estado de ahora mismo.</p>
+</article>
+{% endblock %}
