@@ -3,6 +3,8 @@
 import math
 from dataclasses import dataclass
 
+from django.db.models import Prefetch
+
 from cerca.nearby import METRES_PER_DEGREE, distance_m
 
 from .models import Route, Stop
@@ -20,7 +22,7 @@ def stops_near(lat: float, lon: float, radius_m: int = 800, limit: int = 5) -> l
     d_lon = radius_m / (METRES_PER_DEGREE * math.cos(math.radians(lat)))
     candidates = Stop.objects.filter(
         lat__range=(lat - d_lat, lat + d_lat), lon__range=(lon - d_lon, lon + d_lon)
-    ).prefetch_related("routes")
+    ).prefetch_related(Prefetch("routes", queryset=Route.objects.defer("paths")))
     found = []
     for stop in candidates:
         metres = distance_m(lat, lon, stop.lat, stop.lon)

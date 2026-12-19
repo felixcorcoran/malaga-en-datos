@@ -58,7 +58,8 @@ def areas(request: HttpRequest) -> HttpResponse:
 
 def area(request: HttpRequest, slug: str) -> HttpResponse:
     chosen = get_object_or_404(Area, code=slug.upper())
-    routes = chosen.routes.order_by("code", "name")
+    # Without the shapes: only the line page draws them, and they are most of the row.
+    routes = chosen.routes.defer("paths").order_by("code", "name")
     return render(
         request,
         "transporte/area.html",
@@ -106,7 +107,9 @@ def route(request: HttpRequest, route_id: str) -> HttpResponse:
 
 def stop(request: HttpRequest, stop_id: str) -> HttpResponse:
     chosen = get_object_or_404(Stop.objects.select_related("area"), id=stop_id)
-    routes = Route.objects.filter(route_stops__stop=chosen).distinct().order_by("code")
+    routes = (
+        Route.objects.filter(route_stops__stop=chosen).defer("paths").distinct().order_by("code")
+    )
     nearby = (
         Stop.objects.filter(
             ~Q(id=chosen.id),
