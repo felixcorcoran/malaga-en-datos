@@ -202,12 +202,10 @@ def test_without_database_the_site_stays_up_and_recovers(client: Client, monkeyp
 def test_without_database_downloads_get_a_plain_503(client: Client, monkeypatch: Any) -> None:
     from django.db import OperationalError
 
-    from datos import views
-
     def down(*args: Any, **kwargs: Any) -> None:
         raise OperationalError("quota exceeded")
 
-    monkeypatch.setattr(views.exports, "bus_rows", down)
+    monkeypatch.setattr(exports, "bus_rows", down)
     response = client.get("/datos/autobuses/2026-12.csv")
     assert response.status_code == 503
     assert response["Content-Type"].startswith("text/plain")
