@@ -3,6 +3,7 @@
 import json
 from datetime import date, datetime, timedelta
 from decimal import Decimal
+from typing import Any
 
 import httpx
 import pytest
@@ -165,3 +166,11 @@ def test_compare_page(client: Client) -> None:
     assert client.get("/municipios/comparar/").status_code == 200
     assert client.get("/municipios/comparar/?m=29067&anio=1999").status_code == 404
     assert client.get("/municipios/29067/?euros=constantes").status_code == 200
+
+
+@pytest.mark.django_db
+def test_analytics_only_on_vercel(client: Client, settings: Any) -> None:
+    settings.VERCEL_ANALYTICS = False
+    assert "/_vercel/insights/script.js" not in client.get("/acerca/").content.decode()
+    settings.VERCEL_ANALYTICS = True
+    assert "/_vercel/insights/script.js" in client.get("/acerca/").content.decode()

@@ -27,6 +27,8 @@ VERCEL_HOSTS = [
     if os.environ.get(name)
 ]
 ALLOWED_HOSTS += VERCEL_HOSTS
+# Vercel Web Analytics: its script only exists on Vercel, which sets VERCEL=1.
+VERCEL_ANALYTICS = os.environ.get("VERCEL") == "1"
 if DEBUG:
     ALLOWED_HOSTS += ["localhost", "127.0.0.1"]
 
@@ -71,6 +73,7 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
+                "datos.context_processors.analytics",
             ],
         },
     },
