@@ -16,6 +16,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   <link rel="alternate" type="application/rss+xml" title="Málaga en datos: novedades" href="{% url 'news_feed' %}">
+  {% if vercel_analytics %}<script defer src="/_vercel/insights/script.js"></script>{% endif %}
   {% block head %}{% endblock %}
 </head>
 <body>
